@@ -1,0 +1,11 @@
+'use client';
+import * as T from '@radix-ui/react-tabs';
+import * as React from 'react';
+import { cn } from '@/lib/utils';
+export const Tabs = T.Root;
+export const TabsList = React.forwardRef<React.ElementRef<typeof T.List>, React.ComponentPropsWithoutRef<typeof T.List>>(({ className, ...p }, ref) => <T.List ref={ref} className={cn('inline-flex items-center gap-1 rounded-control bg-background p-1', className)} {...p} />);
+TabsList.displayName = 'TabsList';
+export const TabsTrigger = React.forwardRef<React.ElementRef<typeof T.Trigger>, React.ComponentPropsWithoutRef<typeof T.Trigger>>(({ className, ...p }, ref) => <T.Trigger ref={ref} className={cn('rounded-[6px] px-3 py-1.5 text-sm font-medium text-subtle transition-colors duration-nav hover:text-primary data-[state=active]:bg-surface data-[state=active]:text-primary data-[state=active]:shadow-card', className)} {...p} />);
+TabsTrigger.displayName = 'TabsTrigger';
+export const TabsContent = React.forwardRef<React.ElementRef<typeof T.Content>, React.ComponentPropsWithoutRef<typeof T.Content>>(({ className, ...p }, ref) => <T.Content ref={ref} className={cn('mt-4 outline-none focus-visible:ring-2 focus-visible:ring-ring', className)} {...p} />);
+TabsContent.displayName = 'TabsContent';

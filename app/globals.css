@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-background text-foreground font-sans antialiased text-[14px] leading-6; overflow-x: hidden; }
+  h1, h2, h3, h4 { @apply text-navy font-display; }
+  :focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-surface; }
+  ::placeholder { @apply text-text-muted; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes row-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes zoom-slow { from { transform: scale(1); } to { transform: scale(1.08); } }
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+@layer utilities {
+  .animate-row-in { animation: row-in 0.3s ease-out backwards; }
+  .animate-bar-grow { animation: bar-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .animate-zoom-slow { animation: zoom-slow 24s ease-in-out infinite alternate; }
+  .animate-float { animation: float-y 6s ease-in-out infinite; }
+  /* Children fade up one after another (KPI rows, card grids). */
+  .stagger > * { animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .stagger > *:nth-child(1) { animation-delay: 0ms; } .stagger > *:nth-child(2) { animation-delay: 60ms; } .stagger > *:nth-child(3) { animation-delay: 120ms; }
+  .stagger > *:nth-child(4) { animation-delay: 180ms; } .stagger > *:nth-child(5) { animation-delay: 240ms; } .stagger > *:nth-child(6) { animation-delay: 300ms; }
+  .stagger > *:nth-child(n+7) { animation-delay: 360ms; }
+  .skeleton { @apply relative overflow-hidden bg-border/70 rounded-control; }
+  .skeleton::after { content: ''; @apply absolute inset-0 -translate-x-full animate-shimmer; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent); }
+}
+
+/* Driven by the in-app "Reduce motion" switch (data-motion on <html>), not the OS flag. */
+[data-motion='reduced'] *, [data-motion='reduced'] *::before, [data-motion='reduced'] *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+
+@media print {
+  header, nav, footer, .no-print { display: none !important; }
+  body { background: #fff; }
+}
