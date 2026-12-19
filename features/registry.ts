@@ -9,7 +9,9 @@ import { careerScreens } from './career/screens';
 import { learningScreens } from './learning/screens';
 import { qualityScreens } from './quality/screens';
 import { administrationScreens } from './administration/screens';
+import { admissionScreens } from './admission/screens';
 import { platformScreens } from './platform/screens';
+import { internshipScreens } from './internships/screens';
 
 /**
  * Screen registry: operation id (`<module>.<submenu>.<operation>`) -> ScreenSpec.
@@ -18,5 +20,5 @@ import { platformScreens } from './platform/screens';
  */
 export const screens: ScreenMap = {
   ...overviewScreens, ...academicsScreens, ...examinationScreens, ...financeScreens, ...hrScreens, ...campusScreens,
-  ...careerScreens, ...learningScreens, ...qualityScreens, ...administrationScreens, ...platformScreens,
+  ...careerScreens, ...internshipScreens, ...admissionScreens, ...learningScreens, ...qualityScreens, ...administrationScreens, ...platformScreens,
 };

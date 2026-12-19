@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { backendFetch, backendLive, SESSION_COOKIE, TOKEN_COOKIE } from '@/lib/backend';
 
-/** Live: forwards to Laravel POST /api/v1/auth/login and keeps the JWT in an httpOnly cookie. Demo (no BACKEND_URL): accepts any 6+ char password. */
+/** Live login keeps the Laravel JWT in an HttpOnly cookie. */
 export async function POST(req: Request) {
   const { username, password } = (await req.json().catch(() => ({}))) as { username?: string; password?: string };
   if (!username || !password) return NextResponse.json({ success: false, message: 'Enter your username or email and password.', errors: { username: !username ? ['Enter your username or email'] : [], password: !password ? ['Enter your password'] : [] } }, { status: 422 });

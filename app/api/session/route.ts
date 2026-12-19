@@ -29,6 +29,16 @@ async function liveSession(): Promise<Response> {
     institutions: d.institutes.map((i: { id: number; name: string; short?: string }) => ({ id: String(i.id), name: i.name, short: i.short ?? '' })),
     academicYears: d.years.map(toYearLabel),
     defaultYear: toYearLabel(d.syear),
+    academicTerms: (d.terms ?? []).map((t: { id: number; title: string; short_name?: string; syear: number; institute_id: number }) => ({
+      id: String(t.id),
+      title: t.title,
+      shortName: t.short_name ?? '',
+      syear: t.syear,
+      instituteId: String(t.institute_id),
+    })),
+    defaultTermId: d.term_id != null ? String(d.term_id) : undefined,
+    menus: d.menus,
+    rightMenus: d.right_menus && !Array.isArray(d.right_menus) ? d.right_menus : {},
     group: d.group ? { id: String(d.group.id), name: d.group.name ?? 'Institute group', isGroupAdmin } : undefined,
   };
   return NextResponse.json(body);
@@ -50,6 +60,11 @@ export async function GET(req: Request) {
     permissions: isGroupAdmin ? Array.from(new Set([...mockRolePermissions[safe], 'group:view'])) : mockRolePermissions[safe],
     institutions: isGroupAdmin ? all : all.slice(0, 1),
     academicYears: ['2026-27', '2025-26', '2024-25', '2023-24'],
+    academicTerms: [
+      { id: '1', title: 'SEMESTER-1', shortName: 'T-1' },
+      { id: '2', title: 'SEMESTER-2', shortName: 'T-2' },
+    ],
+    defaultTermId: '2',
     group: { id: 'grp-1', name: 'Eduvanta Education Trust', isGroupAdmin },
   };
   return NextResponse.json(body);

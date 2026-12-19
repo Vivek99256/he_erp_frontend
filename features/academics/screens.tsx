@@ -1,14 +1,6 @@
 import type { Row, ScreenMap } from '@/features/engine/types';
-import { c, custom, f, form, k, list, report, tabs } from '@/features/engine/dsl';
+import { c, f, form, k, lazyCustom, list, report, tabs } from '@/features/engine/dsl';
 import { PAYMENT_MODES, SUBJECTS, facultyName, rngFor } from '@/lib/mock/gen';
-import { AddStudentScreen } from '@/features/students/add-student-screen';
-import { IdCardsScreen } from '@/features/students/idcards-screen';
-import { ImportScreen } from '@/features/students/import-screen';
-import { PromotionScreen } from '@/features/students/promotion-screen';
-import { StudentProfile } from '@/features/students/profile-screen';
-import { AttendanceMark, AttendanceRegister } from './attendance-screens';
-import { MeritList } from './merit-screen';
-import { ClassTimetable, FacultyTimetable, GenerateTimetable } from './timetable-screens';
 import { BLOOD_GROUPS, CATEGORIES, DEPT_NAMES, DIV_LIST, DOC_TYPES, ENQUIRY_SOURCES, GENDERS, HOUSES, LECTURE_PERIODS, PROGRAM_LIST, QUOTAS, ROOM_LIST, SEM_LIST, WEEKDAYS } from './data';
 
 // ───────── shared column and field pieces ─────────
@@ -249,20 +241,119 @@ const complianceReport = report({
 /** Academics screens. Keys are operation ids from config/navigation.ts. */
 export const academicsScreens: ScreenMap = {
   // ── students ──
-  'academics.students.directory': list({
-    title: 'Student directory', description: 'Search, filter and open any student record.', searchPlaceholder: 'Search by name, enrolment or GR number',
-    cols: [...studentCols(), c.status('status', 'Status', ['Active', 'Inactive'], [9, 1]), c.status('tc', 'TC status', ['Not started', 'Pending', 'Issued'], undefined, { gen: (r, _i, row) => (row.status === 'Inactive' ? r.pick(['Pending', 'Issued']) : 'Not started') })],
-    count: 60, create: { label: 'Add student', to: 'academics.students.add' }, segments: { key: 'status', values: ['Active', 'Inactive'] }, kpis: studentKpis, rowActions: studentRowActions, exportName: 'students',
-    bulkActions: [{ label: 'Send notice', message: 'Notice queued' }, { label: 'Print ID cards', message: 'Sent to ID card queue' }, { label: 'Deactivate', destructive: true, message: 'Deactivation requested' }],
-    // Live: GET /api/v1/students (enrolled students of the chosen institute and year; search and paging on the server).
+  'academics.students.directory': lazyCustom(() => import('@/features/students/live-directory').then((m) => m.StudentDirectoryScreen)),
+  'academics.students.add': lazyCustom(() => import('@/features/students/add-student-screen').then((m) => m.AddStudentScreen)),
+  'academics.students.bulkUpdate': lazyCustom(() => import('@/features/students/bulk-update-screen').then((m) => m.BulkStudentUpdateScreen)),
+  'academics.students.transfer': lazyCustom(() => import('@/features/students/transfer-screen').then((m) => m.TransferStudentScreen)),
+  'academics.students.bulkBatch': lazyCustom(() => import('@/features/students/bulk-batch-screen').then((m) => m.BulkBatchScreen)),
+  'academics.students.optionalSubjects': lazyCustom(() => import('@/features/students/optional-subject-screen').then((m) => m.OptionalSubjectScreen)),
+  'academics.students.quotas': lazyCustom(() => import('@/features/students/master-crud-screens').then((m) => m.StudentQuotaScreen)),
+  'academics.students.houses': lazyCustom(() => import('@/features/students/master-crud-screens').then((m) => m.StudentHouseScreen)),
+  'academics.students.reportRegister': list({
+    title: 'Student register report',
+    description: 'Enrolled students across standards and divisions.',
+    searchPlaceholder: 'Search by name, enrolment or mobile',
+    exportName: 'student-register-report',
+    cols: [c.text('enrollment_no', 'Enrolment'), c.text('name', 'Student'), c.text('standard', 'Standard'), c.text('division', 'Div'), c.text('roll_no', 'Roll'), c.text('gender', 'Gender'), c.phone('mobile', 'Mobile'), c.text('quota', 'Quota')],
     live: {
-      path: 'students', totalLabel: 'Enrolled students',
-      cols: [c.person('name', 'Student', 'enrollment'), c.text('standard', 'Class'), c.text('division', 'Div'), c.text('roll_no', 'Roll no'), c.phone('mobile', 'Mobile'), c.email('email', 'Email'), c.text('gender', 'Gender')],
-      map: (r) => ({ id: `${r.id}:${r.standard ?? ''}:${r.division ?? ''}`, name: r.name, name__sub: r.enrollment_no ?? '', standard: r.standard ?? '-', division: r.division ?? '-', roll_no: r.roll_no ?? '-', mobile: r.mobile ?? '-', email: r.email ?? '-', gender: r.gender === 'M' ? 'Male' : r.gender === 'F' ? 'Female' : r.gender ?? '-' }),
+      path: 'students/reports/register',
+      totalLabel: 'Enrolled students',
+      cols: [c.text('enrollment_no', 'Enrolment'), c.text('name', 'Student'), c.text('standard', 'Standard'), c.text('division', 'Div'), c.text('roll_no', 'Roll'), c.text('gender', 'Gender'), c.phone('mobile', 'Mobile'), c.text('quota', 'Quota'), c.text('city', 'City')],
+      map: (r) => ({ id: String(r.id), enrollment_no: r.enrollment_no, name: r.name, standard: r.standard, division: r.division, roll_no: r.roll_no, gender: r.gender, mobile: r.mobile, quota: r.quota, city: r.city }),
     },
   }),
-  'academics.students.add': custom(AddStudentScreen),
-  'academics.students.profile': custom(StudentProfile),
+  'academics.students.reportStrength': list({
+    title: 'Student strength report',
+    description: 'Class and division-wise boys, girls and total count.',
+    searchPlaceholder: 'Filter by standard or division',
+    exportName: 'student-strength-report',
+    cols: [c.text('standard', 'Standard'), c.text('division', 'Division'), c.num('boys', 'Boys'), c.num('girls', 'Girls'), c.num('total', 'Total')],
+    live: {
+      path: 'students/reports/strength',
+      totalLabel: 'Class divisions',
+      cols: [c.text('standard', 'Standard'), c.text('division', 'Division'), c.num('boys', 'Boys'), c.num('girls', 'Girls'), c.num('other', 'Other'), c.num('total', 'Total')],
+      map: (r) => ({ id: String(r.id), standard: r.standard, division: r.division, boys: r.boys, girls: r.girls, other: r.other, total: r.total }),
+    },
+  }),
+  'academics.students.reportInactive': list({
+    title: 'Inactive students report',
+    description: 'Students marked inactive or withdrawn in the current academic year.',
+    searchPlaceholder: 'Search by student name or enrolment no',
+    exportName: 'inactive-students-report',
+    cols: [c.text('enrollment_no', 'Enrolment'), c.text('name', 'Student'), c.text('standard', 'Standard'), c.text('division', 'Div'), c.text('end_date', 'Inactive date'), c.text('remarks', 'Remarks')],
+    live: {
+      path: 'students/reports/inactive',
+      totalLabel: 'Inactive students',
+      cols: [c.text('enrollment_no', 'Enrolment'), c.text('name', 'Student'), c.text('standard', 'Standard'), c.text('division', 'Div'), c.phone('mobile', 'Mobile'), c.text('end_date', 'Inactive date'), c.text('remarks', 'Remarks')],
+      map: (r) => ({ id: String(r.id), enrollment_no: r.enrollment_no, name: r.name, standard: r.standard, division: r.division, mobile: r.mobile, end_date: r.end_date, remarks: r.remarks }),
+    },
+  }),
+  'academics.students.reportCertificates': list({
+    title: 'Student certificate report',
+    description: 'History of issued certificates in the current academic year.',
+    searchPlaceholder: 'Search by student, enrolment or certificate type',
+    exportName: 'student-certificate-report',
+    cols: [c.text('certificate_number', 'Cert no'), c.text('certificate_type', 'Type'), c.text('enrollment_no', 'Enrolment'), c.text('name', 'Student'), c.text('standard', 'Standard'), c.text('created_at', 'Issued on')],
+    live: {
+      path: 'students/reports/certificates',
+      totalLabel: 'Certificates issued',
+      cols: [c.text('certificate_number', 'Cert no'), c.text('certificate_type', 'Type'), c.text('enrollment_no', 'Enrolment'), c.text('name', 'Student'), c.text('standard', 'Standard'), c.text('division', 'Div'), c.text('created_at', 'Issued on')],
+      map: (r) => ({ id: String(r.id), certificate_number: r.certificate_number, certificate_type: r.certificate_type, enrollment_no: r.enrollment_no, name: r.name, standard: r.standard, division: r.division, created_at: r.created_at }),
+    },
+  }),
+  'academics.students.reportHealth': list({
+    title: 'Student health report',
+    description: 'Student health check-ups and medical notes.',
+    searchPlaceholder: 'Search by student, enrolment or doctor name',
+    exportName: 'student-health-report',
+    cols: [c.text('enrollment_no', 'Enrolment'), c.text('name', 'Student'), c.text('standard', 'Standard'), c.text('blood_group', 'Blood group'), c.text('doctor_name', 'Doctor'), c.text('date', 'Check-up date')],
+    live: {
+      path: 'students/reports/health',
+      totalLabel: 'Health records',
+      cols: [c.text('enrollment_no', 'Enrolment'), c.text('name', 'Student'), c.text('standard', 'Standard'), c.text('blood_group', 'Blood group'), c.text('doctor_name', 'Doctor'), c.phone('doctor_contact', 'Doctor contact'), c.text('date', 'Check-up date')],
+      map: (r) => ({ id: String(r.id), enrollment_no: r.enrollment_no, name: r.name, standard: r.standard, blood_group: r.blood_group, doctor_name: r.doctor_name, doctor_contact: r.doctor_contact, date: r.date }),
+    },
+  }),
+  'academics.students.reportRequests': list({
+    title: 'Student request report',
+    description: 'Student change and placement requests.',
+    searchPlaceholder: 'Search by student, enrolment or reason',
+    exportName: 'student-request-report',
+    cols: [c.text('enrollment_no', 'Enrolment'), c.text('name', 'Student'), c.text('standard', 'Standard'), c.text('request_type', 'Request type'), c.text('reason', 'Reason'), c.text('created_on', 'Requested on')],
+    live: {
+      path: 'students/reports/requests',
+      totalLabel: 'Requests',
+      cols: [c.text('enrollment_no', 'Enrolment'), c.text('name', 'Student'), c.text('standard', 'Standard'), c.text('division', 'Div'), c.text('request_type', 'Request type'), c.text('reason', 'Reason'), c.text('created_on', 'Requested on')],
+      map: (r) => ({ id: String(r.id), enrollment_no: r.enrollment_no, name: r.name, standard: r.standard, division: r.division, request_type: r.request_type, reason: r.reason, created_on: r.created_on }),
+    },
+  }),
+  'academics.students.reportHomework': list({
+    title: 'Student homework report',
+    description: 'Assigned homework and submission status.',
+    searchPlaceholder: 'Search by title, subject or student',
+    exportName: 'student-homework-report',
+    cols: [c.text('title', 'Title'), c.text('subject', 'Subject'), c.text('standard', 'Standard'), c.text('student', 'Student'), c.text('submission_date', 'Due date'), c.text('status', 'Status')],
+    live: {
+      path: 'students/reports/homework',
+      totalLabel: 'Homework entries',
+      cols: [c.text('title', 'Title'), c.text('subject', 'Subject'), c.text('standard', 'Standard'), c.text('division', 'Div'), c.text('student', 'Student'), c.text('date', 'Assigned'), c.text('submission_date', 'Due date'), c.text('status', 'Status')],
+      map: (r) => ({ id: String(r.id), title: r.title, subject: r.subject, standard: r.standard, division: r.division, student: r.student, date: r.date, submission_date: r.submission_date, status: r.status }),
+    },
+  }),
+  'academics.students.reportDiscipline': list({
+    title: 'Student discipline report',
+    description: 'Recorded discipline incidents and remarks.',
+    searchPlaceholder: 'Search by student, enrolment or title',
+    exportName: 'student-discipline-report',
+    cols: [c.text('enrollment_no', 'Enrolment'), c.text('name', 'Student'), c.text('standard', 'Standard'), c.text('title', 'Incident'), c.text('message', 'Remarks'), c.text('date', 'Date')],
+    live: {
+      path: 'students/reports/discipline',
+      totalLabel: 'Discipline records',
+      cols: [c.text('enrollment_no', 'Enrolment'), c.text('name', 'Student'), c.text('standard', 'Standard'), c.text('title', 'Incident'), c.text('message', 'Remarks'), c.text('date', 'Date')],
+      map: (r) => ({ id: String(r.id), enrollment_no: r.enrollment_no, name: r.name, standard: r.standard, title: r.title, message: r.message, date: r.date }),
+    },
+  }),
+  'academics.students.profile': lazyCustom(() => import('@/features/students/profile-screen').then((m) => m.StudentProfile)),
   'academics.students.active': list({
     title: 'Active students', description: 'Students currently enrolled for 2026-27.', searchPlaceholder: 'Search active students',
     cols: [...studentCols(), c.pct('attendance', 'Attendance', [58, 99], 75), c.phone('mobile', 'Guardian mobile')],
@@ -287,12 +378,12 @@ export const academicsScreens: ScreenMap = {
   'academics.students.certificates': tabs({ title: 'Certificates and TC', description: 'Issue and track certificates and transfer certificates.', tabs: [
     { id: 'issued', label: 'Certificates', screen: certificatesList }, { id: 'tc', label: 'TC register', screen: tcRegister }, { id: 'issue', label: 'Issue certificate', screen: issueCertificate },
   ] }),
-  'academics.students.idcards': custom(IdCardsScreen),
+  'academics.students.idcards': lazyCustom(() => import('@/features/students/idcards-screen').then((m) => m.IdCardsScreen)),
   'academics.students.health': tabs({ title: 'Health records', description: 'Health profile, infirmary visits and vaccinations.', tabs: [
     { id: 'records', label: 'Health records', screen: healthRecords }, { id: 'infirmary', label: 'Infirmary visits', screen: infirmaryVisits }, { id: 'vaccines', label: 'Vaccinations', screen: vaccinations }, { id: 'add', label: 'Add record', screen: addHealth },
   ] }),
-  'academics.students.promotion': custom(PromotionScreen),
-  'academics.students.import': custom(ImportScreen),
+  'academics.students.promotion': lazyCustom(() => import('@/features/students/promotion-screen').then((m) => m.PromotionScreen)),
+  'academics.students.import': lazyCustom(() => import('@/features/students/import-screen').then((m) => m.ImportScreen)),
   'academics.students.reports': tabs({ title: 'Student reports', description: 'Strength, category and inactive student reports.', tabs: [
     { id: 'strength', label: 'Class strength', screen: strengthReport }, { id: 'category', label: 'Category-wise', screen: categoryReport }, { id: 'inactive', label: 'Inactive students', screen: inactiveReport },
   ] }),
@@ -329,7 +420,7 @@ export const academicsScreens: ScreenMap = {
     count: 40, create: { label: 'New application', to: 'academics.admissions.new' }, segments: { key: 'status', values: ['Registered', 'Admitted', 'Waitlisted', 'Withdrawn'] }, kpis: [k.count('Registrations'), k.sumMoney('Fees received', 'amount'), k.countWhere('Payment pending', 'payment', 'Pending'), k.countWhere('Admitted', 'status', 'Admitted')],
     rowActions: [{ label: 'Print receipt', icon: 'Printer', message: 'Receipt ready to print' }, { label: 'Confirm admission', icon: 'BadgeCheck', message: 'Admission confirmed' }, { label: 'Withdraw', icon: 'UserMinus', destructive: true, message: 'Registration withdrawn' }], exportName: 'registrations',
   }),
-  'academics.admissions.merit': custom(MeritList),
+  'academics.admissions.merit': lazyCustom(() => import('./merit-screen').then((m) => m.MeritList)),
   'academics.admissions.reports': tabs({ title: 'Admission reports', description: 'Funnel, follow-up and registration fee reports.', tabs: [
     { id: 'funnel', label: 'Admission funnel', screen: funnelReport }, { id: 'followup', label: 'Enquiry follow-up', screen: followUpReport }, { id: 'fees', label: 'Registration and fees', screen: registrationReport },
   ] }),
@@ -392,16 +483,22 @@ export const academicsScreens: ScreenMap = {
   ] }),
 
   // ── timetable ──
-  'academics.timetable.class': custom(ClassTimetable),
-  'academics.timetable.faculty': custom(FacultyTimetable),
+  'academics.timetable.class': lazyCustom(() => import('./timetable-screens').then((m) => m.ClassTimetable)),
+  'academics.timetable.faculty': lazyCustom(() => import('./timetable-screens').then((m) => m.FacultyTimetable)),
   'academics.timetable.rooms': tabs({ title: 'Room allocation', description: 'Assign rooms to classes and see how busy each room is.', tabs: [{ id: 'rooms', label: 'Rooms', screen: roomsList }, { id: 'allocate', label: 'Allocate room', screen: allocateRoom }] }),
-  'academics.timetable.generate': custom(GenerateTimetable),
+  'academics.timetable.generate': lazyCustom(() => import('./timetable-screens').then((m) => m.GenerateTimetable)),
   'academics.timetable.extra': tabs({ title: 'Extra lectures', description: 'Schedule lectures outside the regular timetable.', tabs: [{ id: 'list', label: 'Extra lectures', screen: extraList }, { id: 'assign', label: 'Assign extra lecture', screen: extraForm }] }),
   'academics.timetable.reports': tabs({ title: 'Timetable reports', description: 'Class, faculty and room reports.', tabs: [{ id: 'class', label: 'Class-wise', screen: ttClassReport }, { id: 'faculty', label: 'Faculty workload', screen: ttFacultyReport }, { id: 'rooms', label: 'Room utilisation', screen: ttRoomReport }] }),
 
   // ── attendance ──
-  'academics.attendance.mark': custom(AttendanceMark),
-  'academics.attendance.register': custom(AttendanceRegister),
+  'academics.attendance.mark': lazyCustom(() => import('./attendance-screens').then((m) => m.AttendanceMark)),
+  'academics.attendance.register': lazyCustom(() => import('./attendance-screens').then((m) => m.AttendanceRegister)),
+  'academics.attendance.yearly': lazyCustom(() => import('./attendance-reports').then((m) => m.YearlyAttendanceReportScreen)),
+  'academics.attendance.semwise': lazyCustom(() => import('./attendance-reports').then((m) => m.SemwiseAllSubjectReportScreen)),
+  'academics.attendance.monthToMonth': lazyCustom(() => import('./attendance-reports').then((m) => m.MonthToMonthAttendanceReportScreen)),
+  'academics.attendance.overall': lazyCustom(() => import('./attendance-reports').then((m) => m.OverallAttendanceReportScreen)),
+  'hrms.attendance.report': lazyCustom(() => import('./hrms-attendance-reports').then((m) => m.HrmsAttendanceReportScreen)),
+  'hrms.attendance.earlyGoing': lazyCustom(() => import('./hrms-attendance-reports').then((m) => m.EarlyGoingReportScreen)),
   'academics.attendance.shortage': shortageList,
   'academics.attendance.reports': tabs({ title: 'Attendance reports', description: 'Subject-wise, day-wise and marking compliance reports.', tabs: [{ id: 'subject', label: 'Subject-wise', screen: subjectReport }, { id: 'day', label: 'Day-wise', screen: dayReport }, { id: 'compliance', label: 'Marking compliance', screen: complianceReport }] }),
 };

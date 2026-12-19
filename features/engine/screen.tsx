@@ -38,16 +38,10 @@ function useSeed(id: string) {
   return `${id}|${institutionId}|${year}`;
 }
 
-function useLoading(seed: string, ms = 450) {
-  const [loading, setLoading] = React.useState(true);
-  React.useEffect(() => { setLoading(true); const t = setTimeout(() => setLoading(false), ms); return () => clearTimeout(t); }, [seed, ms]);
-  return loading;
-}
-
 function SampleListBody({ spec, id }: { spec: ListSpec; id: string }) {
-  const seed = useSeed(id); const loading = useLoading(seed);
+  const seed = useSeed(id);
   const rows = React.useMemo(() => spec.rows ?? genRows(spec.cols, spec.count ?? 36, seed), [spec, seed]);
-  return <DataBlock spec={spec} rows={rows} loading={loading} />;
+  return <DataBlock spec={spec} rows={rows} loading={false} />;
 }
 
 /** Real data when the backend is connected and the screen has a `live` source; otherwise the generated sample rows. */
@@ -64,8 +58,6 @@ function ReportBody({ spec, id }: { spec: ReportSpec; id: string }) {
   const [values, setValues] = React.useState<Record<string, any>>({});
   const [applied, setApplied] = React.useState<Record<string, any>>({});
   const [run, setRun] = React.useState(0);
-  const [loading, setLoading] = React.useState(true);
-  React.useEffect(() => { setLoading(true); const t = setTimeout(() => setLoading(false), 500); return () => clearTimeout(t); }, [run, baseSeed]);
   const rows = React.useMemo(() => {
     const all = spec.rows ?? genRows(spec.cols, spec.count ?? 48, `${baseSeed}|${run}`);
     return all.filter((r) => Object.entries(applied).every(([k, v]) => !v || v === '__all' || typeof v !== 'string' || !(k in r) || String(r[k]) === v));
@@ -85,7 +77,7 @@ function ReportBody({ spec, id }: { spec: ReportSpec; id: string }) {
           <div className="flex gap-2"><Button type="submit"><Play />Run report</Button><Button type="button" variant="ghost" onClick={() => { setValues({}); setApplied({}); setRun((n) => n + 1); }}>Reset</Button></div>
         </form>
       </Card>
-      <DataBlock spec={spec} rows={rows} loading={loading} />
+      <DataBlock spec={spec} rows={rows} loading={false} />
     </div>
   );
 }
@@ -125,7 +117,7 @@ function BodyOf({ spec, id, label, moduleLabel }: { spec: ScreenSpec; id: string
   }
 }
 
-export function ScreenView({ spec, id, label, moduleLabel, item }: { spec: ScreenSpec; id: string; label: string; moduleLabel: string; item?: MenuItem }) {
+export function ScreenView({ spec, id, label, moduleLabel, item, compact }: { spec: ScreenSpec; id: string; label: string; moduleLabel: string; item?: MenuItem; compact?: boolean }) {
   const statusBanner = item?.status ? STATUS_TEXT[item.status] : null;
   const banner = spec.banner ?? statusBanner;
   const title = spec.type === 'custom' ? label : spec.title ?? label;
@@ -135,7 +127,8 @@ export function ScreenView({ spec, id, label, moduleLabel, item }: { spec: Scree
   const sample = spec.type !== 'custom' && !isLive && !(item?.status && item.status !== 'ready');
   return (
     <>
-      {spec.type !== 'custom' && <PageHeader title={title} description={description} />}
+      {spec.type !== 'custom' && !compact && <PageHeader title={title} description={description} />}
+      {spec.type !== 'custom' && compact && description && <p className="mb-3 text-sm text-text-secondary">{description}</p>}
       {banner && <Alert variant={banner.variant} title={banner.title} className="mb-4">{banner.text}</Alert>}
       <BodyOf spec={spec} id={id} label={label} moduleLabel={moduleLabel} />
       {sample && <p className="mt-3 text-support text-subtle">{MOCK_NOTICE}</p>}

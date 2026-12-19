@@ -11,6 +11,7 @@ import { Badge, StatusBadge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { LazySection } from '@/components/ui/lazy-section';
 import { Alert } from '@/components/ui/alert';
 import { useSession } from '@/hooks/use-session';
 import { useUIStore } from '@/stores/ui-store';
@@ -45,19 +46,21 @@ export function GroupOverview({ label }: CustomProps) {
       <div className="grid grid-cols-12 gap-4">
         <AnalyticsCard className="col-span-12 xl:col-span-5" title="Students by institute" loading={!d}>{d && <GroupedBars data={d.rows.map((r) => ({ name: r.short, students: r.students }))} xKey="name" series={[{ key: 'students', label: 'Students' }]} />}</AnalyticsCard>
         <AnalyticsCard className="col-span-12 xl:col-span-7" title="Fee collection by institute" description="Billed vs collected" loading={!d}>{d && <GroupedBars data={d.rows.map((r) => ({ name: r.short, Billed: +(r.billed / 1e7).toFixed(2), Collected: +(r.collected / 1e7).toFixed(2) }))} xKey="name" series={[{ key: 'Billed', label: 'Billed (₹ Cr)' }, { key: 'Collected', label: 'Collected (₹ Cr)' }]} />}</AnalyticsCard>
-        <Card className="col-span-12 overflow-hidden">
-          <div className="border-b border-border px-5 py-3"><h2 className="text-card-title text-navy">Institutes</h2></div>
-          {!d ? <div className="space-y-2 p-5"><Skeleton className="h-8 w-full" /><Skeleton className="h-8 w-full" /></div> : (
-            <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-sm"><thead><tr className="border-b border-border bg-background/80 text-left text-support font-semibold uppercase tracking-wide text-text-secondary">{['Institute', 'Term', 'Students', 'Fees collected', 'Attendance', ''].map((h) => <th key={h} scope="col" className="px-4 py-2.5">{h}</th>)}</tr></thead>
-              <tbody>{d.rows.map((r) => (
-                <tr key={r.id} className="border-b border-border last:border-0 hover:bg-primary-soft/40">
-                  <td className="px-4 py-3"><p className="font-medium">{r.name}</p><p className="text-support text-subtle">{r.short}</p></td>
-                  <td className="px-4 py-3">{r.termClosed ? <StatusBadge status="Closed" /> : <StatusBadge status="Open" />}</td>
-                  <td className="tabular px-4 py-3">{fmtInt(r.students)}</td><td className="tabular px-4 py-3">{fmtLakh(r.collected)} <Badge variant="neutral" className="ml-1">{Math.round((r.collected / r.billed) * 100)}%</Badge></td>
-                  <td className="tabular px-4 py-3">{r.attendance}%</td>
-                  <td className="px-4 py-3 text-right"><Button asChild size="sm" variant="outline" disabled={r.termClosed}><Link href="/overview/dashboard/executive" onClick={() => { setInstitution(r.id); setGroupView(false); }}>Open institute</Link></Button></td>
-                </tr>))}</tbody></table></div>)}
-        </Card>
+        <LazySection className="col-span-12" minHeight={240}>
+          <Card className="overflow-hidden">
+            <div className="border-b border-border px-5 py-3"><h2 className="text-card-title text-navy">Institutes</h2></div>
+            {!d ? <div className="space-y-2 p-5"><Skeleton className="h-8 w-full" /><Skeleton className="h-8 w-full" /></div> : (
+              <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-sm"><thead><tr className="border-b border-border bg-background/80 text-left text-support font-semibold uppercase tracking-wide text-text-secondary">{['Institute', 'Term', 'Students', 'Fees collected', 'Attendance', ''].map((h) => <th key={h} scope="col" className="px-4 py-2.5">{h}</th>)}</tr></thead>
+                <tbody>{d.rows.map((r) => (
+                  <tr key={r.id} className="border-b border-border last:border-0 hover:bg-primary-soft/40">
+                    <td className="px-4 py-3"><p className="font-medium">{r.name}</p><p className="text-support text-subtle">{r.short}</p></td>
+                    <td className="px-4 py-3">{r.termClosed ? <StatusBadge status="Closed" /> : <StatusBadge status="Open" />}</td>
+                    <td className="tabular px-4 py-3">{fmtInt(r.students)}</td><td className="tabular px-4 py-3">{fmtLakh(r.collected)} <Badge variant="neutral" className="ml-1">{Math.round((r.collected / r.billed) * 100)}%</Badge></td>
+                    <td className="tabular px-4 py-3">{r.attendance}%</td>
+                    <td className="px-4 py-3 text-right"><Button asChild size="sm" variant="outline" disabled={r.termClosed}><Link href="/overview/dashboard/executive" onClick={() => { setInstitution(r.id); setGroupView(false); }}>Open institute</Link></Button></td>
+                  </tr>))}</tbody></table></div>)}
+          </Card>
+        </LazySection>
       </div>
       <p className="mt-3 text-support text-subtle">{MOCK_NOTICE}</p>
     </>

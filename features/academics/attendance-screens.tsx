@@ -15,6 +15,8 @@ import { Progress } from '@/components/ui/progress';
 import { Select } from '@/components/ui/select';
 import { StatusBadge } from '@/components/ui/badge';
 import { toast } from '@/stores/toast-store';
+import { useSession } from '@/hooks/use-session';
+import { LiveAttendanceMark, LiveAttendanceRegister } from './live-attendance';
 import { cn } from '@/lib/utils';
 import { MOCK_NOTICE, SUBJECTS, fmtDate, rngFor } from '@/lib/mock/gen';
 import type { CustomProps } from '@/features/engine/types';
@@ -40,6 +42,8 @@ function ClassPicker({ program, setProgram, sem, setSem, div, setDiv }: { progra
 
 /** Mark attendance: lecture-wise roster with Present / Absent / Late toggles. */
 export function AttendanceMark({ label }: CustomProps) {
+  const { data: session } = useSession();
+  if (session?.live) return <LiveAttendanceMark />;
   const [date, setDate] = React.useState('2026-08-12');
   const [program, setProgram] = React.useState<string>(PROGRAM_LIST[0]);
   const [sem, setSem] = React.useState('5');
@@ -137,6 +141,8 @@ const HOLIDAYS: Record<string, string> = { '2026-08-15': 'Independence Day', '20
 
 /** Monthly attendance register: students x days, P / A / L / H with totals. */
 export function AttendanceRegister({ label }: CustomProps) {
+  const { data: session } = useSession();
+  if (session?.live) return <LiveAttendanceRegister />;
   const [month, setMonth] = React.useState('2026-08');
   const [program, setProgram] = React.useState<string>(PROGRAM_LIST[0]);
   const [sem, setSem] = React.useState('5');

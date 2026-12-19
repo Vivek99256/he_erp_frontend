@@ -12,9 +12,9 @@ export type NavVariant = 'l1' | 'l2' | 'l3';
 export interface NavEntry extends MenuItem { navHref?: string }
 
 const itemClass: Record<NavVariant, (a: boolean) => string> = {
-  l1: (a) => cn('relative flex h-11 items-center gap-2 rounded-control px-3 text-nav transition-colors duration-nav hover:bg-primary-soft/70', a ? 'text-primary after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full after:bg-primary' : 'text-text-secondary hover:text-primary'),
+  l1: (a) => cn('relative flex h-10 items-center gap-2 rounded-control px-3 text-nav transition-colors duration-nav hover:bg-primary-soft/70', a ? 'text-primary after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full after:bg-primary' : 'text-text-secondary hover:text-primary'),
   l2: (a) => cn('flex h-8 items-center gap-1.5 rounded-control border px-3 text-nav transition-colors duration-nav', a ? 'border-primary/15 bg-primary-soft text-primary' : 'border-transparent text-text-secondary hover:bg-primary-soft/60 hover:text-primary'),
-  l3: (a) => cn('flex h-7 items-center rounded-full border px-3 text-[13px] font-semibold transition-colors duration-nav', a ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-surface text-text-secondary hover:border-sky hover:text-primary'),
+  l3: (a) => cn('flex h-7 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition-colors duration-nav', a ? 'border-primary bg-primary text-primary-foreground shadow-card' : 'border-border bg-surface text-text-secondary hover:border-sky hover:text-primary'),
 };
 
 /**
@@ -78,7 +78,7 @@ export function OverflowNav({ items, activeId, variant, label, hrefFor, staggerI
     const active = i.id === activeId;
     const cls = cn(itemClass[variant](active), 'shrink-0 whitespace-nowrap', staggerIn && 'animate-row-in');
     const style = staggerIn ? { animationDelay: `${Math.min(idx, 8) * 45 + 120}ms` } : undefined;
-    const inner = <>{Icon && variant !== 'l3' && <Icon size={variant === 'l1' ? 18 : 16} aria-hidden />}{i.label}</>;
+    const inner = <>{Icon && <Icon size={variant === 'l1' ? 18 : variant === 'l2' ? 16 : 14} aria-hidden />}{i.label}</>;
     return asButton ? (
       <button key={i.id} type="button" data-nav-item aria-expanded={active} onClick={(e) => onItemClick?.(i, e)} className={cls} style={style}>{inner}</button>
     ) : (
@@ -103,7 +103,7 @@ export function OverflowNav({ items, activeId, variant, label, hrefFor, staggerI
       </div>
       {/* hidden measuring row */}
       <div ref={measureRef} aria-hidden className="pointer-events-none invisible absolute left-0 top-0 -z-10 flex h-0 overflow-hidden" style={{ gap }}>
-        {items.map((i) => { const Icon = i.icon ? iconFor(i.icon) : undefined; return <span key={i.id} className={cn(itemClass[variant](false), 'shrink-0 whitespace-nowrap')} tabIndex={-1}>{Icon && variant !== 'l3' && <Icon size={18} />}{i.label}</span>; })}
+        {items.map((i) => { const Icon = i.icon ? iconFor(i.icon) : undefined; return <span key={i.id} className={cn(itemClass[variant](false), 'shrink-0 whitespace-nowrap')} tabIndex={-1}>{Icon && <Icon size={variant === 'l1' ? 18 : variant === 'l2' ? 16 : 14} />}{i.label}</span>; })}
       </div>
     </nav>
   );

@@ -9,8 +9,8 @@ import { toSyear } from '@/lib/years';
  */
 export function useLive() {
   const { data } = useSession();
-  const institutionId = useUIStore((s) => s.institutionId); const year = useUIStore((s) => s.academicYear); const groupView = useUIStore((s) => s.groupView);
+  const institutionId = useUIStore((s) => s.institutionId); const year = useUIStore((s) => s.academicYear); const termId = useUIStore((s) => s.termId); const groupView = useUIStore((s) => s.groupView);
   const live = !!data?.live;
   const ready = live && !!data && data.institutions.some((i) => i.id === institutionId) && data.academicYears.includes(year) && !(groupView && !data.group?.isGroupAdmin);
-  return { live, ready, institute_id: groupView && data?.group?.isGroupAdmin ? 'all' : institutionId, syear: String(toSyear(year)) };
+  return { live, ready, institute_id: groupView && data?.group?.isGroupAdmin ? 'all' : institutionId, syear: String(toSyear(year)), term_id: termId };
 }

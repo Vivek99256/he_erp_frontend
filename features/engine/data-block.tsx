@@ -7,6 +7,7 @@ import { AnalyticsCard, MetricCard } from '@/components/cards/cards';
 import { AreaTrend, Donut, GroupedBars } from '@/components/charts/charts';
 import { EnterpriseDataTable, type ServerQuery } from '@/components/tables/enterprise-data-table';
 import { Button } from '@/components/ui/button';
+import { LazySection } from '@/components/ui/lazy-section';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { useMenu } from '@/hooks/use-menu';
@@ -52,7 +53,7 @@ export function DataBlock({ spec, rows, loading, error, onRetry, server }: { spe
   const columns = React.useMemo(() => buildColumns(spec.cols), [spec.cols]);
   const shown = React.useMemo(() => (spec.segments && segment !== '__all' ? rows.filter((r) => String(r[spec.segments!.key]) === segment) : rows), [rows, segment, spec.segments]);
   const filterCols = spec.cols.filter((c) => c.filter ?? (c.kind === 'pick' || c.kind === 'status'));
-  const createTarget = spec.type === 'list' && spec.create ? items.find((i) => i.id === spec.create!.to) : undefined;
+  const createTarget = spec.type === 'list' && spec.create ? items.find((i) => i.id === spec.create!.to || i.opId === spec.create!.to) : undefined;
   const open = (href: string | undefined, id: string, message: string) => (href ? router.push(href.replace('{id}', id)) : toast.info(message, 'Sample screen: no server is connected'));
   const iconOf = (n?: string) => { if (!n) return undefined; const I = iconFor(n); return <I />; };
   const rowActions = (spec.rowActions ?? [{ label: 'View details' }]).map((a) => ({ label: a.label, icon: iconOf(a.icon), destructive: a.destructive, onClick: (r: Row) => open(a.href, r.id, a.message ?? `${a.label}: ${String(r[spec.cols[0].key])}`) }));
@@ -62,7 +63,11 @@ export function DataBlock({ spec, rows, loading, error, onRetry, server }: { spe
   return (
     <div className="space-y-4">
       {spec.kpis && spec.kpis.length > 0 && <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">{spec.kpis.slice(0, 4).map((kp) => <MetricCard key={kp.label} label={kp.label} value={typeof kp.value === 'function' ? kp.value(rows) : kp.value} hint={kp.hint} />)}</div>}
-      {spec.chart && !loading && <ChartBlock rows={shown} cols={spec.cols} chart={spec.chart} />}
+      {spec.chart && !loading && (
+        <LazySection minHeight={260}>
+          <ChartBlock rows={shown} cols={spec.cols} chart={spec.chart} />
+        </LazySection>
+      )}
       {spec.segments && (
         <Tabs value={segment} onValueChange={setSegment}>
           <TabsList className="max-w-full overflow-x-auto no-scrollbar" aria-label="Filter by status">
@@ -71,13 +76,15 @@ export function DataBlock({ spec, rows, loading, error, onRetry, server }: { spe
           </TabsList>
         </Tabs>
       )}
-      <EnterpriseDataTable<Row>
-        key={server ? 'server' : `${segment}-${rows.length}`}
-        columns={columns} data={shown} getRowId={(r) => r.id} loading={loading} error={error} onRetry={onRetry} server={server} selectable={spec.selectable ?? true}
-        exportName={spec.exportName ?? (spec.title ?? 'export').toLowerCase().replace(/\W+/g, '-')} searchPlaceholder={spec.searchPlaceholder}
-        filters={filterCols.map((c) => ({ id: c.key, label: c.header, type: 'select' as const, options: filterOptions(c, rows) }))}
-        toolbarExtra={<>{actions.map((a) => <Button key={a.label} variant={a.variant === 'primary' ? 'primary' : 'outline'} onClick={() => open(a.href, '', a.message ?? a.label)}>{iconOf(a.icon)}{a.label}</Button>)}{createTarget && spec.type === 'list' && spec.create && <Button asChild><Link href={createTarget.href}><Plus />{spec.create.label}</Link></Button>}</>}
-        bulkActions={bulk} rowActions={rowActions} />
+      <LazySection minHeight={300}>
+        <EnterpriseDataTable<Row>
+          key={server ? 'server' : `${segment}-${rows.length}`}
+          columns={columns} data={shown} getRowId={(r) => r.id} loading={loading} error={error} onRetry={onRetry} server={server} selectable={spec.selectable ?? true}
+          exportName={spec.exportName ?? (spec.title ?? 'export').toLowerCase().replace(/\W+/g, '-')} searchPlaceholder={spec.searchPlaceholder}
+          filters={filterCols.map((c) => ({ id: c.key, label: c.header, type: 'select' as const, options: filterOptions(c, rows) }))}
+          toolbarExtra={<>{actions.map((a) => <Button key={a.label} variant={a.variant === 'primary' ? 'primary' : 'outline'} onClick={() => open(a.href, '', a.message ?? a.label)}>{iconOf(a.icon)}{a.label}</Button>)}{createTarget && spec.type === 'list' && spec.create && <Button asChild><Link href={createTarget.href}><Plus />{spec.create.label}</Link></Button>}</>}
+          bulkActions={bulk} rowActions={rowActions} />
+      </LazySection>
     </div>
   );
 }

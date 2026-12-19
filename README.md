@@ -66,5 +66,9 @@ Set `BACKEND_URL` (see `.env.example`; local dev uses `.env.local`) and restart 
 - Session: `/api/session` calls `GET /api/v1/auth/me` (user, institutes, academic years, menu rights).
 - Data: browser code calls `/api/backend/*` (read-only, allow-listed in `app/api/backend/[...path]/route.ts`), which adds the token.
 - Live today: dashboard totals (students, staff, fees collected) and Academics > Students > Student directory (server-side search and paging). Everything else still shows sample data and says so.
-- Menus: visibility follows the user's he_erp profile name mapped to an EduVanta role (`roleForProfile`). This is UX only; Laravel decides what each request may do.
+- Menus: in live mode the three menu rows come from Laravel (`auth/me` -> `menus`, built from `tblmenumaster` and the user's rights; see `ApiSession::menus`). Pages live at `/m/<menu id>`. A page shows its built screen when its Laravel route name is listed in `liveScreens` (`lib/live-menu.ts`), otherwise a "not built yet" page. Without a backend the built-in `config/navigation.ts` menu is used.
+- Role mapping (`roleForProfile`) now only decides role labels and the dashboard quick actions. This is UX only; Laravel decides what each request may do.
 - To make another list live, add `live: { path, cols, map }` to its spec and the endpoint to the proxy allow-list.
+
+### Masters (live menu)
+Like the old ERP, `menu_type = MASTER` menus are kept out of the main rows (Dashboard + modules -> submenus -> operations). They open from the **Masters** tab at the right edge of the screen: a drawer with a row of round module icons, then the selected module's menus as a list (`components/navigation/masters-drawer.tsx`, `splitMenus` in `lib/live-menu.ts`).

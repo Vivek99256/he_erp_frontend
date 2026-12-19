@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Bell, Building2, CalendarRange, ChevronDown, GraduationCap, LogOut, Network, Search, UserCircle2 } from 'lucide-react';
+import { Bell, BookOpen, Building2, CalendarRange, ChevronDown, GraduationCap, LayoutGrid, LogOut, Network, Search, UserCircle2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { Avatar } from '@/components/ui/avatar';
@@ -8,32 +8,60 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip } from '@/components/ui/tooltip';
+import { useMenu } from '@/hooks/use-menu';
 import { useSession } from '@/hooks/use-session';
 import { useUIStore } from '@/stores/ui-store';
 import { roleLabels } from '@/config/permissions';
 import { toast } from '@/stores/toast-store';
+import { termsForScope } from '@/lib/years';
+import { cn } from '@/lib/utils';
 import type { RoleId } from '@/types';
 
 export function AppHeader() {
-  const { data } = useSession(); const router = useRouter(); const qc = useQueryClient();
-  const { institutionId, setInstitution, academicYear, setAcademicYear, role, setRole, setPalette, groupView, setGroupView } = useUIStore();
+  const { data } = useSession(); const { nav, pathname } = useMenu(); const router = useRouter(); const qc = useQueryClient();
+  const { institutionId, setInstitution, academicYear, setAcademicYear, termId, setTermId, role, setRole, setPalette, groupView, setGroupView, navOpen, toggleNav, toolStripOpen, toggleToolStrip } = useUIStore();
+  const onDashboard = pathname.startsWith('/overview/dashboard');
   const isGroup = !!data?.group?.isGroupAdmin && (data?.institutions.length ?? 0) > 1;
   /** Switching tenant: clear every cached query so no data from the previous institute can show (map section 7.1). */
   const switchTo = (id: string | 'group', label: string) => { if (id === 'group') { setGroupView(true); } else { setInstitution(id); setGroupView(false); } qc.clear(); toast.info(id === 'group' ? 'Viewing the whole group' : `Switched to ${label}`); router.refresh(); };
   const changeYear = (y: string) => { setAcademicYear(y); qc.clear(); };
+  const changeTerm = (id: string) => { setTermId(id); qc.clear(); };
   const logout = async () => { await fetch('/api/auth/logout', { method: 'POST' }); qc.clear(); router.push('/login'); };
   const inst = data?.institutions.find((i) => i.id === institutionId) ?? data?.institutions[0];
+  const terms = termsForScope(data?.academicTerms, institutionId, academicYear);
+  const activeTerm = terms.find((t) => t.id === termId) ?? terms[0];
   return (
     <header className="border-b border-border bg-surface">
-      <div className="mx-auto flex h-14 max-w-[2200px] items-center gap-2 px-4 md:gap-3 md:px-6">
-        <Link href="/overview/dashboard/executive" className="flex items-center gap-2.5 rounded-control pr-2" aria-label="Scholar Clone ERP home">
-          <span className="flex size-9 items-center justify-center rounded-[10px] bg-navy text-primary-foreground"><GraduationCap className="size-5" aria-hidden /></span>
-          <span className="hidden font-display text-[17px] font-bold leading-none text-navy sm:block">Scholar Clone<span className="block pt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">College ERP</span></span>
+      <div className="mx-auto flex h-12 max-w-[2200px] items-center gap-2 px-4 md:gap-3 md:px-6">
+        <Link href="/overview/dashboard/executive" className="flex items-center gap-2 rounded-control pr-1" aria-label="Scholar Clone ERP home">
+          <span className="flex size-8 items-center justify-center rounded-[9px] bg-navy text-primary-foreground"><GraduationCap className="size-4" aria-hidden /></span>
+          <span className="hidden font-display text-[15px] font-bold leading-none text-navy sm:block">Scholar Clone<span className="block pt-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-primary">College ERP</span></span>
         </Link>
-        <div className="mx-1 hidden h-6 w-px bg-border lg:block" />
+        <div className="mx-1 hidden h-5 w-px bg-border sm:block" />
+        {!onDashboard && (
+          <Tooltip content={navOpen ? 'Hide navigation menu' : 'Browse modules & menus'}>
+            <button
+              type="button"
+              data-nav-toggle
+              onClick={toggleNav}
+              aria-expanded={navOpen}
+              aria-label={navOpen ? 'Hide navigation menu' : 'Browse modules & menus'}
+              className={cn(
+                'flex h-8 shrink-0 items-center gap-1.5 rounded-control border px-2.5 text-[13px] font-semibold transition-colors duration-nav',
+                navOpen
+                  ? 'border-primary/25 bg-primary-soft text-primary'
+                  : 'border-border bg-surface text-navy hover:border-sky hover:text-primary',
+              )}
+            >
+              <LayoutGrid className="size-4 shrink-0 text-primary" aria-hidden />
+              <span className="max-w-[140px] truncate">{nav.active1?.label ?? 'Modules'}</span>
+              <ChevronDown className={cn('size-3.5 shrink-0 text-text-secondary transition-transform duration-nav', navOpen && 'rotate-180')} aria-hidden />
+            </button>
+          </Tooltip>
+        )}
         {isGroup ? (
           <DropdownMenu>
-            <DropdownMenuTrigger className="hidden h-9 max-w-[280px] items-center gap-2 rounded-control border border-border px-3 text-sm font-medium hover:border-sky lg:flex" aria-label="Switch institute">
+            <DropdownMenuTrigger className="hidden h-8 max-w-[280px] items-center gap-2 rounded-control border border-border px-2.5 text-sm font-medium hover:border-sky lg:flex" aria-label="Switch institute">
               {groupView ? <Network className="size-4 shrink-0 text-primary" aria-hidden /> : <Building2 className="size-4 shrink-0 text-primary" aria-hidden />}<span className="truncate">{groupView ? 'All institutes (group)' : inst?.name ?? 'Institute'}</span><ChevronDown className="size-4 shrink-0 text-text-secondary" aria-hidden />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-80"><DropdownMenuLabel>{data?.group?.name}</DropdownMenuLabel>
@@ -43,19 +71,49 @@ export function AppHeader() {
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
-          <span className="hidden h-9 max-w-[260px] items-center gap-2 rounded-control border border-border px-3 text-sm font-medium lg:flex"><Building2 className="size-4 shrink-0 text-primary" aria-hidden /><span className="truncate">{inst?.name ?? 'Institute'}</span></span>
+          <span className="hidden h-8 max-w-[260px] items-center gap-2 rounded-control border border-border px-2.5 text-sm font-medium lg:flex"><Building2 className="size-4 shrink-0 text-primary" aria-hidden /><span className="truncate">{inst?.name ?? 'Institute'}</span></span>
         )}
         <DropdownMenu>
-          <DropdownMenuTrigger className="hidden h-9 items-center gap-2 rounded-control border border-border px-3 text-sm font-medium tabular hover:border-sky sm:flex" aria-label="Select academic year">
+          <DropdownMenuTrigger className="hidden h-8 items-center gap-2 rounded-control border border-border px-2.5 text-sm font-medium tabular hover:border-sky sm:flex" aria-label="Select academic year">
             <CalendarRange className="size-4 text-primary" aria-hidden />AY {academicYear}<ChevronDown className="size-4 text-text-secondary" aria-hidden />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start"><DropdownMenuLabel>Academic year</DropdownMenuLabel>
             {data?.academicYears.map((y) => <DropdownMenuCheckboxItem key={y} checked={y === academicYear} onCheckedChange={() => changeYear(y)}>{y}</DropdownMenuCheckboxItem>)}
           </DropdownMenuContent>
         </DropdownMenu>
+        {terms.length > 0 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger className="hidden h-8 max-w-[170px] items-center gap-2 rounded-control border border-border px-2.5 text-sm font-medium hover:border-sky sm:flex" aria-label="Select semester / term">
+              <BookOpen className="size-4 shrink-0 text-primary" aria-hidden />
+              <span className="truncate">{activeTerm?.title ?? 'Semester'}</span>
+              <ChevronDown className="size-4 shrink-0 text-text-secondary" aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start"><DropdownMenuLabel>Semester / Term</DropdownMenuLabel>
+              {terms.map((t, idx) => <DropdownMenuCheckboxItem key={`${t.id}-${t.title}-${idx}`} checked={t.id === (activeTerm?.id ?? termId)} onCheckedChange={() => changeTerm(t.id)}>{t.title}</DropdownMenuCheckboxItem>)}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        {nav.active2 && (
+          <Tooltip content={toolStripOpen ? `Hide ${nav.active2.label} tools` : `Show ${nav.active2.label} tools`}>
+            <button
+              type="button"
+              onClick={toggleToolStrip}
+              aria-expanded={toolStripOpen}
+              aria-label={toolStripOpen ? `Hide ${nav.active2.label} tools` : `Show ${nav.active2.label} tools`}
+              className={cn(
+                'flex size-8 shrink-0 items-center justify-center rounded-control border transition-colors duration-nav',
+                toolStripOpen
+                  ? 'border-primary/20 bg-primary-soft text-primary'
+                  : 'border-border bg-surface text-text-secondary hover:border-sky hover:text-primary',
+              )}
+            >
+              <ChevronDown className={cn('size-4 transition-transform duration-nav', toolStripOpen && 'rotate-180')} aria-hidden />
+            </button>
+          </Tooltip>
+        )}
 
         <div className="ml-auto flex items-center gap-1.5">
-          <button onClick={() => setPalette(true)} className="hidden h-9 w-56 items-center gap-2 rounded-control border border-border bg-background px-3 text-sm text-subtle hover:border-sky lg:flex xl:w-72" aria-label="Search menus (Ctrl+K)">
+          <button onClick={() => setPalette(true)} className="hidden h-8 w-56 items-center gap-2 rounded-control border border-border bg-background px-3 text-sm text-subtle hover:border-sky lg:flex xl:w-72" aria-label="Search menus (Ctrl+K)">
             <Search className="size-4" aria-hidden /><span className="flex-1 text-left">Search menus...</span><kbd className="rounded border border-border bg-surface px-1.5 py-0.5 text-[11px]">Ctrl K</kbd>
           </button>
           <Tooltip content="Search (Ctrl+K)"><Button variant="ghost" size="icon" className="lg:hidden" aria-label="Search menus" onClick={() => setPalette(true)}><Search className="!size-[18px]" /></Button></Tooltip>
@@ -77,6 +135,7 @@ export function AppHeader() {
               <DropdownMenuSeparator />
               <div className="lg:hidden"><DropdownMenuLabel>Institution</DropdownMenuLabel>{data?.institutions.map((i) => <DropdownMenuCheckboxItem key={i.id} disabled={i.termClosed} checked={i.id === institutionId} onCheckedChange={() => switchTo(i.id, i.short)}>{i.short}</DropdownMenuCheckboxItem>)}</div>
               <div className="sm:hidden"><DropdownMenuLabel>Academic year</DropdownMenuLabel>{data?.academicYears.map((y) => <DropdownMenuCheckboxItem key={y} checked={y === academicYear} onCheckedChange={() => changeYear(y)}>{y}</DropdownMenuCheckboxItem>)}<DropdownMenuSeparator /></div>
+              {terms.length > 0 && <div className="sm:hidden"><DropdownMenuLabel>Semester / Term</DropdownMenuLabel>{terms.map((t, idx) => <DropdownMenuCheckboxItem key={`${t.id}-${t.title}-${idx}`} checked={t.id === (activeTerm?.id ?? termId)} onCheckedChange={() => changeTerm(t.id)}>{t.title}</DropdownMenuCheckboxItem>)}<DropdownMenuSeparator /></div>}
               <DropdownMenuItem onSelect={() => toast.info('My profile screen is not designed yet')}><UserCircle2 />My profile</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => router.push('/design-system')}><GraduationCap />Design system</DropdownMenuItem>
               <DropdownMenuSeparator />

@@ -14,7 +14,8 @@ import { EmptyState } from '@/components/ui/states';
 export function RouteResolver({ id }: { id: string }) {
   const { items, isLoading } = useMenu();
   if (isLoading && items.length === 0) return <div className="space-y-3"><Skeleton className="h-9 w-64" /><Skeleton className="h-64 w-full" /></div>;
-  const visible = items.find((i) => i.id === id);
+  // With the API menu, the dashboards are the home screens: they are not menu entries, so they come from the built-in config.
+  const visible = items.find((i) => i.id === id) ?? (id.startsWith('overview.dashboard.') ? menuConfig.find((i) => i.id === id) : undefined);
   if (!visible) return <EmptyState icon={<ShieldAlert className="size-11" strokeWidth={1.5} />} title="You do not have access to this page" description="Your current role does not include this operation. Contact an administrator if you need access." action={<Button asChild><Link href="/overview/dashboard/executive">Back to dashboard</Link></Button>} />;
   const mod = menuConfig.find((i) => i.id === id.split('.')[0]);
   const spec = screens[id] ?? genericScreen(visible.label);

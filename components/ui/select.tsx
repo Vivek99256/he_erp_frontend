@@ -12,8 +12,8 @@ interface SelectProps { 'aria-label'?: string; id?: string; value?: string; onVa
 export function Select({ id, value, onValueChange, options, placeholder = 'Select...', disabled, className, triggerClassName, ...aria }: SelectProps) {
   return (
     <S.Root value={value} onValueChange={onValueChange} disabled={disabled}>
-      <S.Trigger id={id} className={cn(controlBase, 'flex items-center justify-between gap-2 text-left data-[placeholder]:text-text-secondary', triggerClassName, className)} {...aria}>
-        <S.Value placeholder={placeholder} /><S.Icon><ChevronDown className="size-4 text-text-secondary" /></S.Icon>
+      <S.Trigger id={id} className={cn(controlBase, 'flex min-w-0 items-center justify-between gap-2 text-left [&>span]:min-w-0 [&>span]:truncate data-[placeholder]:text-text-secondary', triggerClassName, className)} {...aria}>
+        <S.Value placeholder={placeholder} /><S.Icon className="shrink-0"><ChevronDown className="size-4 text-text-secondary" /></S.Icon>
       </S.Trigger>
       <S.Portal>
         <S.Content position="popper" sideOffset={6} className="z-[90] max-h-72 min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-card border border-border bg-surface p-1.5 shadow-overlay animate-in fade-in-0 zoom-in-95">

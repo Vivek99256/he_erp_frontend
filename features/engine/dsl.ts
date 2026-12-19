@@ -1,4 +1,6 @@
-import type * as React from 'react';
+import * as React from 'react';
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
 import { fmtInt, fmtMoney, fmtLakh } from '@/lib/mock/gen';
 import type { Banner, CardsSpec, ColSpec, CustomProps, CustomSpec, FieldSpec, FormSpec, Kpi, ListSpec, ReportSpec, Row, TabsSpec } from './types';
 
@@ -60,6 +62,18 @@ export const form = (s: Omit<FormSpec, 'type'>): FormSpec => ({ type: 'form', ..
 export const cards = (s: Omit<CardsSpec, 'type'>): CardsSpec => ({ type: 'cards', ...s });
 export const tabs = (s: Omit<TabsSpec, 'type'>): TabsSpec => ({ type: 'tabs', ...s });
 export const custom = (component: React.ComponentType<CustomProps>, banner?: Banner): CustomSpec => ({ type: 'custom', component, banner });
+
+/** Code-splits a heavy custom screen so it only loads when the user opens that tab or route. */
+export const lazyCustom = (
+  loader: () => Promise<React.ComponentType<CustomProps>>,
+  banner?: Banner,
+): CustomSpec => ({
+  type: 'custom',
+  component: dynamic(loader, {
+    loading: () => React.createElement(Skeleton, { className: 'h-64 w-full rounded-card' }),
+  }),
+  banner,
+});
 
 /** Banner for features whose backend has not been ported yet (map section 5 status column). */
 export const previewBanner = (text: string, title = 'Design preview'): Banner => ({ variant: 'info', title, text });
