@@ -14,8 +14,7 @@ export async function backendFetch(path: string, init: { method?: string; token?
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (init.token) headers.Authorization = `Bearer ${init.token}`;
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
-  const prefix = BACKEND_URL === productionBackend && path === 'auth/login' ? '/api' : '/api/v1';
-  const res = await fetch(`${BACKEND_URL}${prefix}/${path}${init.search ?? ''}`, { method: init.method ?? 'GET', headers, body: init.body !== undefined ? JSON.stringify(init.body) : undefined, cache: 'no-store' });
+  const res = await fetch(`${BACKEND_URL}/api/v1/${path}${init.search ?? ''}`, { method: init.method ?? 'GET', headers, body: init.body !== undefined ? JSON.stringify(init.body) : undefined, cache: 'no-store' });
   // Laravel may print stray whitespace before the JSON body: parse the trimmed text.
   const text = (await res.text()).trim();
   let json: any = null; try { json = text ? JSON.parse(text) : null; } catch { /* non-JSON error page */ }
