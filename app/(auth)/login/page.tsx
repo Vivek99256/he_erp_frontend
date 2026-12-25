@@ -25,7 +25,7 @@ function Logo({ onNavy }: { onNavy?: boolean }) {
   return (
     <div className="flex items-center gap-3">
       <span className={cn('flex size-11 items-center justify-center rounded-xl', onNavy ? 'bg-surface text-navy' : 'bg-navy text-primary-foreground')}><GraduationCap className="size-6" aria-hidden /></span>
-      <span className={cn('font-display text-xl font-bold leading-none', onNavy ? 'text-primary-foreground' : 'text-navy')}>Scholar Clone<span className={cn('block pt-1 text-[11px] font-semibold uppercase tracking-[0.14em]', onNavy ? 'text-sky' : 'text-primary')}>College ERP</span></span>
+      <span className={cn('font-display text-xl font-bold leading-none', onNavy ? 'text-primary-foreground' : 'text-navy')}>Scholar Clone<span className={cn('block pt-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em]', onNavy ? 'text-sky' : 'text-primary')}>College ERP</span></span>
     </div>
   );
 }
@@ -50,7 +50,7 @@ export default function LoginPage() {
   const msg = (m?: string) => m && <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-support font-medium text-primary-foreground"><AlertCircle className="size-3.5 shrink-0" aria-hidden />{m}</p>;
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-0 sm:p-8">
+    <main className="theme-paper relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-0 sm:p-8">
       {/* decorative flat circles and rings (tokens only, no gradients) */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <span className="absolute -left-28 -top-28 size-96 rounded-full bg-primary-soft" />
@@ -62,7 +62,7 @@ export default function LoginPage() {
       </div>
 
       <motion.div initial={{ opacity: 0, scale: 0.97, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="relative grid w-full max-w-[1100px] overflow-hidden bg-navy shadow-overlay sm:rounded-dialog lg:min-h-[640px] lg:grid-cols-[1.05fr_1fr] lg:bg-surface">
+        className="relative grid w-full max-w-[68.75rem] overflow-hidden bg-navy shadow-overlay sm:rounded-dialog lg:min-h-[40rem] lg:grid-cols-[1.05fr_1fr] lg:bg-surface">
         {/* curved navy panel (desktop) */}
         <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-y-0 right-0 hidden h-full w-[56%] fill-navy lg:block">
           <path d="M32 0C10 20 36 38 20 58C6 76 22 90 14 100L100 100L100 0Z" />
@@ -71,17 +71,17 @@ export default function LoginPage() {
         {/* left: brand and illustration */}
         <section aria-label="Scholar Clone College ERP" className="relative hidden flex-col justify-between p-10 lg:flex">
           <motion.div initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3, duration: 0.5 }}><Logo /></motion.div>
-          <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.35, duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="mx-auto w-full max-w-[470px]">
+          <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.35, duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="mx-auto w-full max-w-[29.375rem]">
             <LoginIllustration className="h-auto w-full" />
           </motion.div>
-          <div><p className="font-display text-lg font-bold text-navy">Admissions, fees, exams and campus life in one place.</p><p className="mt-1 text-support text-subtle">&copy; 2026 Scholar Clone College ERP. Design preview with sample data.</p></div>
+          <div><p className="font-display text-lg font-bold text-navy">Admissions, fees, exams and campus life in one place.</p><p className="mt-1 text-support text-subtle">&copy; 2026 Scholar Clone College ERP</p></div>
         </section>
 
         {/* right: sign-in form on navy */}
         <section className="relative flex items-center px-6 py-12 sm:px-12 lg:pl-24 lg:pr-12">
-          <motion.div variants={list} initial="hidden" animate="show" className="w-full max-w-[360px] text-primary-foreground">
+          <motion.div variants={list} initial="hidden" animate="show" className="w-full max-w-[22.5rem] text-primary-foreground">
             <motion.div variants={item} className="mb-8 lg:hidden"><Logo onNavy /></motion.div>
-            <motion.h1 variants={item} className="text-[40px] font-bold leading-[48px] !text-primary-foreground">Login</motion.h1>
+            <motion.h1 variants={item} className="text-[2.5rem] font-bold leading-[48px] !text-primary-foreground">Login</motion.h1>
             <motion.p variants={item} className="mt-1 text-sm text-primary-foreground/80">Sign in to manage your institute.</motion.p>
             <form noValidate onSubmit={submit} className="mt-7 space-y-4">
               {error && <motion.div variants={item} role="alert" className="flex items-center gap-2 rounded-control bg-surface px-3 py-2 text-sm font-medium text-danger-fg"><AlertCircle className="size-4 shrink-0" aria-hidden />{error}</motion.div>}

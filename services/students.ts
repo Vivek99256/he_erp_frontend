@@ -62,19 +62,26 @@ export const fetchAcademicLookups = () => liveGet<{ data: AcademicLookups }>('lo
 export const fetchStudentDetail = (id: number) => liveGet<{ data: LiveStudentDetail }>(`students/${id}`).then((r) => r.data);
 export const createStudent = (body: Record<string, unknown>) => livePost<{ message: string; data: { id: number } }>('students', body);
 export const updateStudent = (id: number, body: Record<string, unknown>) => livePut<{ message: string }>(`students/${id}`, body);
-export const bulkUpdateStudents = (rows: Record<string, unknown>[]) => livePost<{ message: string; data: { updated: number } }>('students/bulk-update', { rows });
-export const transferStudents = (body: { student_ids: number[]; target_standard_id: number; target_division_id: number; remarks?: string }) =>
-  livePost<{ message: string; data: { transferred: number } }>('students/transfer', body);
+export const bulkUpdateStudents = (rows: Record<string, unknown>[]) => livePost<{ message: string; data: { updated: number; skipped?: { id: number; reason: string }[] } }>('students/bulk-update', { rows });
+export interface PromotionStudent { id: number; enrollment_no: string | null; name: string; roll_no: number | null; division: string | null; already_promoted: boolean }
+export interface PromotionPreview {
+  from: { standard_id: number; standard: string };
+  to: { standard_id: number; standard: string; syear: number | null; term_id: number | null } | null;
+  students: PromotionStudent[];
+}
+export const fetchPromotion = (standardId: number, divisionId?: number) =>
+  liveGet<{ data: PromotionPreview }>('students/promotion', { standard_id: standardId, division_id: divisionId }).then((r) => r.data);
+export const transferStudents = (body: { student_ids: number[]; target_division_id?: number }) =>
+  livePost<{ message: string; data: { transferred: number; skipped: { id: number; reason: string }[] } }>('students/transfer', body);
 export const bulkAssignBatch = (body: { student_ids: number[]; batch_id: number }) =>
   livePost<{ message: string; data: { updated: number } }>('students/bulk-batch', body);
 
+export interface OptionalSubjectStudent { id: number; enrollment_no: string | null; name: string; roll_no: number | null; subject_ids: number[]; batch_by_subject: Record<string, number | null> }
+export interface OptionalSubjectList { data: OptionalSubjectStudent[]; meta: { electives: { id: number; name: string; code: string | null }[] } }
 export const fetchOptionalSubjects = (standardId?: number, divisionId?: number) =>
-  liveGet<{ data: { id: number; enrollment_no: string | null; name: string; roll_no: number | null; subject_ids: number[] }[] }>('students/optional-subjects', {
-    standard_id: standardId,
-    division_id: divisionId,
-  }).then((r) => r.data);
+  liveGet<OptionalSubjectList>('students/optional-subjects', { standard_id: standardId, division_id: divisionId });
 
-export const saveOptionalSubjects = (body: { subject_id: number; student_ids: number[]; mode: 'assign' | 'remove' }) =>
+export const saveOptionalSubjects = (body: { subject_id: number; student_ids: number[]; mode: 'assign' | 'remove'; batch_id?: number }) =>
   livePost<{ message: string }>('students/optional-subjects', body);
 
 export const fetchQuotas = () => liveGet<{ data: QuotaRow[] }>('students/quotas').then((r) => r.data);

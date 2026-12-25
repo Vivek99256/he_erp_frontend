@@ -225,7 +225,7 @@ export function CirculationDesk({ label }: CustomProps) {
       <Card className="mt-4 overflow-hidden">
         <div className="border-b border-border px-5 py-3"><h2 className="text-card-title text-navy">Recent transactions</h2></div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[620px] text-sm">
+          <table className="w-full min-w-[38.75rem] text-sm">
             <thead className="bg-background text-left text-support text-text-secondary"><tr><th className="px-5 py-2 font-medium">Type</th><th className="px-3 py-2 font-medium">Accession no</th><th className="px-3 py-2 font-medium">Title</th><th className="px-3 py-2 font-medium">Member</th><th className="px-3 py-2 font-medium">Date</th><th className="px-3 py-2 font-medium">Note</th></tr></thead>
             <tbody className="divide-y divide-border">
               {log.map((t) => <tr key={t.id}><td className="px-5 py-2"><StatusBadge status={t.kind} /></td><td className="px-3 py-2 tabular font-medium text-primary">{t.acc}</td><td className="px-3 py-2">{t.title}</td><td className="px-3 py-2">{t.member}</td><td className="px-3 py-2 tabular text-subtle">{fmtDate(t.date)}</td><td className="px-3 py-2 text-text-secondary">{t.note}</td></tr>)}

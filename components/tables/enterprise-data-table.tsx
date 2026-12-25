@@ -125,7 +125,7 @@ export function EnterpriseDataTable<T>({ columns, data, getRowId, loading, error
       )}
 
       <div className="max-h-[min(68vh,640px)] overflow-auto">
-        <table className="w-full min-w-[720px] border-separate border-spacing-0 text-sm">
+        <table className="w-full min-w-[45rem] border-separate border-spacing-0 text-sm">
           <thead className="sticky top-0 z-10 bg-surface">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>{hg.headers.map((h) => {
@@ -142,7 +142,7 @@ export function EnterpriseDataTable<T>({ columns, data, getRowId, loading, error
             ))}
           </thead>
           <tbody>
-            {loading && Array.from({ length: 6 }).map((_, i) => <tr key={i}>{table.getVisibleLeafColumns().map((c) => <td key={c.id} className={cn('border-b border-border px-4', pad)}><Skeleton className="h-4 w-full max-w-[160px]" /></td>)}</tr>)}
+            {loading && Array.from({ length: 6 }).map((_, i) => <tr key={i}>{table.getVisibleLeafColumns().map((c) => <td key={c.id} className={cn('border-b border-border px-4', pad)}><Skeleton className="h-4 w-full max-w-[10rem]" /></td>)}</tr>)}
             {!loading && !error && table.getRowModel().rows.map((row, ri) => (
               <tr key={row.id} data-selected={row.getIsSelected()} style={{ animationDelay: `${Math.min(ri, 12) * 25}ms` }} className="animate-row-in transition-colors duration-btn hover:bg-primary-soft/40 data-[selected=true]:bg-primary-soft/60">
                 {row.getVisibleCells().map((cell) => <td key={cell.id} className={cn('border-b border-border px-4 text-foreground', pad)}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}

@@ -2,6 +2,8 @@
 import * as React from 'react';
 import { CalendarDays } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
+import { Alert } from '@/components/ui/alert';
+import { useSession } from '@/hooks/use-session';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -21,6 +23,9 @@ const tone = (t: string) => (t === 'Holiday' ? 'success' : t === 'Exam' ? 'dange
 
 export function CalendarScreen({ label }: CustomProps) {
   const [selected, setSelected] = React.useState('2026-12-15');
+  const { data: session } = useSession();
+  // the events above are sample data
+  if (session?.live) return <><PageHeader title={label} /><Alert variant="info" title="Not available yet">This calendar is not connected to the ERP yet. Use the calendar in your menu.</Alert></>;
   const day = CALENDAR_EVENTS.filter((e) => e.date === selected);
   const month = CALENDAR_EVENTS.filter((e) => e.date.slice(0, 7) === selected.slice(0, 7)).sort((a, b) => a.date.localeCompare(b.date));
   return (

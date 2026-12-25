@@ -246,8 +246,15 @@ export function BulkStudentUpdateScreen() {
     try {
       const payload = Object.entries(edits).map(([id, patch]) => ({ id: Number(id), ...patch }));
       const res = await bulkUpdateStudents(payload);
-      toast.success('Student updated successfully.', res.message);
-      setEdits({});
+      const skipped = res.data?.skipped ?? [];
+      if (skipped.length > 0) {
+        toast.warning(`${res.data.updated} updated, ${skipped.length} skipped`, skipped.slice(0, 3).map((r) => `#${r.id}: ${r.reason}`).join(' | '));
+        const skippedIds = new Set(skipped.map((r) => String(r.id)));
+        setEdits((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => skippedIds.has(id))));
+      } else {
+        toast.success('Student updated successfully.', res.message);
+        setEdits({});
+      }
       qc.invalidateQueries({ queryKey: ['live', 'students'] });
       studentsQuery.refetch();
     } catch (err) {
@@ -267,9 +274,9 @@ export function BulkStudentUpdateScreen() {
             onChange={(next) => setScope(next)}
             required={{ grade: true, standard: true }}
             allLabels={{ grade: 'Select Section', standard: 'Select Semester', division: 'Select Division' }}
-            fieldClassName="min-w-[140px] flex-1"
+            fieldClassName="min-w-[8.75rem] flex-1"
           />
-          <Field label="Order By" className="min-w-[145px] flex-1">
+          <Field label="Order By" className="min-w-[9.0625rem] flex-1">
             {(a) => (
               <Select
                 {...a}
@@ -345,7 +352,7 @@ export function BulkStudentUpdateScreen() {
                       onCheckedChange={(v) => toggleField(f.key, v === true)}
                     />
                     <OptionLabel id={cid}>
-                      <span className="text-[13px]">{f.label}</span>
+                      <span className="text-[0.8125rem]">{f.label}</span>
                     </OptionLabel>
                   </div>
                 );
@@ -403,7 +410,7 @@ export function BulkStudentUpdateScreen() {
           ) : (
             <>
               <div data-density="compact" className="group/form max-h-[65vh] overflow-auto">
-                <table className="w-full min-w-[900px] border-separate border-spacing-0 text-left text-sm">
+                <table className="w-full min-w-[56.25rem] border-separate border-spacing-0 text-left text-sm">
                   <thead className="sticky top-0 z-10 bg-surface">
                     <tr className="bg-background text-support font-semibold text-text-secondary">
                       <th className="whitespace-nowrap border-b border-border px-3 py-2">Sr No.</th>
@@ -487,7 +494,7 @@ export function BulkStudentUpdateScreen() {
                             }
                             if (f.type === 'dropdown') {
                               return (
-                                <td key={f.key} className="min-w-[140px] border-b border-border px-2 py-1.5">
+                                <td key={f.key} className="min-w-[8.75rem] border-b border-border px-2 py-1.5">
                                   <Select
                                     aria-label={`${f.label} for ${r.name}`}
                                     value={str || '__none'}
@@ -499,7 +506,7 @@ export function BulkStudentUpdateScreen() {
                             }
                             if (f.type === 'date') {
                               return (
-                                <td key={f.key} className="min-w-[145px] border-b border-border px-2 py-1.5">
+                                <td key={f.key} className="min-w-[9.0625rem] border-b border-border px-2 py-1.5">
                                   <Input
                                     type="date"
                                     aria-label={`${f.label} for ${r.name}`}
@@ -522,7 +529,7 @@ export function BulkStudentUpdateScreen() {
                             }
                             if (f.type === 'number') {
                               return (
-                                <td key={f.key} className="min-w-[95px] border-b border-border px-2 py-1.5">
+                                <td key={f.key} className="min-w-[5.9375rem] border-b border-border px-2 py-1.5">
                                   <Input
                                     type="number"
                                     min={1}
@@ -534,7 +541,7 @@ export function BulkStudentUpdateScreen() {
                               );
                             }
                             return (
-                              <td key={f.key} className="min-w-[140px] border-b border-border px-2 py-1.5">
+                              <td key={f.key} className="min-w-[8.75rem] border-b border-border px-2 py-1.5">
                                 <Input
                                   aria-label={`${f.label} for ${r.name}`}
                                   maxLength={f.maxLength}

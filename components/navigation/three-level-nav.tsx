@@ -136,7 +136,7 @@ export function ThreeLevelNav() {
     </div>
   ) : (
     <div className="border-b border-border bg-surface px-2 md:px-4">
-      <div className="mx-auto flex max-w-[2200px]">
+      <div className="mx-auto flex max-w-[137.5rem]">
         <div className="min-w-0 flex-1">
           <OverflowNav
             variant="l1"
@@ -155,7 +155,7 @@ export function ThreeLevelNav() {
   const l23Drawer = l2Items.length > 0 && l1Open && (
     <>
       <div className="border-b border-border/70 px-4 md:px-6">
-        <div className="mx-auto flex max-w-[2200px] py-1.5">
+        <div className="mx-auto flex max-w-[137.5rem] py-1.5">
           <OverflowNav
             variant="l2"
             staggerIn
@@ -168,7 +168,7 @@ export function ThreeLevelNav() {
       </div>
       {l3Items.length > 0 && l2Open && (
         <div className="bg-background/90 px-4 md:px-6">
-          <div className="mx-auto flex max-w-[2200px] py-1.5">
+          <div className="mx-auto flex max-w-[137.5rem] py-1.5">
             <OverflowNav
               variant="l3"
               staggerIn

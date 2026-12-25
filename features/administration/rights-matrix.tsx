@@ -91,7 +91,7 @@ export function RightsMatrix({ label }: CustomProps) {
 
       <Card className="overflow-hidden">
         <div className="max-h-[70vh] overflow-auto">
-          <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
+          <table className="w-full min-w-[35rem] border-separate border-spacing-0 text-sm">
             <caption className="sr-only">Rights for {roleLabels[role]}</caption>
             <thead>
               <tr className="text-left text-support text-text-secondary">

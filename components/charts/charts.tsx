@@ -4,7 +4,7 @@ import { chartColors } from '@/config/design-tokens';
 
 const axis = { fontSize: 12, fill: 'rgb(var(--text-secondary))' } as const;
 const grid = 'rgb(var(--border))';
-const tip = { contentStyle: { borderRadius: 12, border: '1px solid rgb(var(--border))', boxShadow: '0 8px 24px rgb(20 44 84 / 0.12)', fontSize: 12 }, cursor: { fill: 'rgb(var(--primary-soft))' } } as const;
+const tip = { contentStyle: { borderRadius: 12, background: 'rgb(var(--surface))', color: 'rgb(var(--foreground))', border: '1px solid rgb(var(--border))', boxShadow: '0 8px 24px rgb(20 44 84 / 0.12)', fontSize: 12 }, cursor: { fill: 'rgb(var(--primary-soft))' } } as const;
 
 export interface Series { key: string; label: string }
 
@@ -42,7 +42,7 @@ export function Donut({ data, height = 220 }: { data: { name: string; value: num
   const total = data.reduce((a, b) => a + b.value, 0);
   return (
     <div className="flex flex-col items-center gap-3 sm:flex-row" role="img" aria-label={`Donut chart: ${data.map((d) => `${d.name} ${d.value}%`).join(', ')}`}>
-      <div className="w-full max-w-[220px]"><ResponsiveContainer width="100%" height={height}>
+      <div className="w-full max-w-[13.75rem]"><ResponsiveContainer width="100%" height={height}>
         <PieChart><Pie data={data} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="92%" paddingAngle={2} stroke="none" animationDuration={700}>{data.map((_, i) => <Cell key={i} fill={chartColors[i % chartColors.length]} />)}</Pie><Tooltip {...tip} /></PieChart>
       </ResponsiveContainer></div>
       <ul className="w-full space-y-1.5 text-sm">{data.map((d, i) => <li key={d.name} className="flex items-center justify-between gap-3"><span className="flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: chartColors[i % chartColors.length] }} aria-hidden />{d.name}</span><span className="tabular font-medium">{Math.round((d.value / total) * 100)}%</span></li>)}</ul>

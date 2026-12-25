@@ -646,14 +646,13 @@ export function OverallAttendanceReportScreen(_props: CustomProps) {
               onClick={() =>
                 downloadCsv(
                   'overall-attendance.csv',
-                  ['Roll No', 'Enrolment No', 'Student', 'Present', 'Absent', 'Late', 'Total', 'Overall %', 'Status'],
+                  ['Roll No', 'Enrolment No', 'Student', 'Present', 'Absent', 'Total', 'Overall %', 'Status'],
                   rows.map((r) => [
                     r.roll_no,
                     r.enrollment_no ?? '',
                     r.name,
                     r.present,
                     r.absent,
-                    r.late,
                     r.total,
                     `${r.percentage}%`,
                     r.total === 0 ? 'No Data' : r.percentage >= 75 ? 'Eligible' : 'Shortage (<75%)',
@@ -685,7 +684,7 @@ export function OverallAttendanceReportScreen(_props: CustomProps) {
             <p className="p-8 text-center text-sm text-text-secondary">No students found.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[700px] border-collapse text-left text-sm tabular">
+              <table className="w-full min-w-[43.75rem] border-collapse text-left text-sm tabular">
                 <thead>
                   <tr className="border-b border-border bg-background text-support font-semibold text-text-secondary">
                     <th className="px-4 py-2.5">Roll No</th>
@@ -693,7 +692,6 @@ export function OverallAttendanceReportScreen(_props: CustomProps) {
                     <th className="px-4 py-2.5">Student</th>
                     <th className="px-4 py-2.5 text-center">Present</th>
                     <th className="px-4 py-2.5 text-center">Absent</th>
-                    <th className="px-4 py-2.5 text-center">Late</th>
                     <th className="px-4 py-2.5 text-center">Total</th>
                     <th className="px-4 py-2.5 text-right">Overall %</th>
                     <th className="px-4 py-2.5 text-right">Status</th>
@@ -707,7 +705,6 @@ export function OverallAttendanceReportScreen(_props: CustomProps) {
                       <td className="px-4 py-2.5 font-medium">{r.name}</td>
                       <td className="px-4 py-2.5 text-center text-success-fg">{r.present}</td>
                       <td className="px-4 py-2.5 text-center text-danger-fg">{r.absent}</td>
-                      <td className="px-4 py-2.5 text-center text-warning-fg">{r.late}</td>
                       <td className="px-4 py-2.5 text-center">{r.total}</td>
                       <td className={cn('px-4 py-2.5 text-right font-semibold', r.total > 0 && r.percentage < 75 ? 'text-danger-fg' : 'text-success-fg')}>
                         {r.total > 0 ? `${r.percentage}%` : '-'}

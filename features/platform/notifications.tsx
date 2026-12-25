@@ -76,7 +76,7 @@ export function NotificationsScreen({ label }: CustomProps) {
         prefs={
           <div className="space-y-4">
             <Card className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-sm">
+              <table className="w-full min-w-[35rem] text-sm">
                 <caption className="sr-only">Notification preferences by event and channel</caption>
                 <thead><tr className="border-b border-border text-left text-support text-text-secondary"><th scope="col" className="px-5 py-3 font-medium">Event</th>{CHANNELS.map((c) => <th key={c.key} scope="col" className="px-3 py-3 text-center font-medium">{c.name}</th>)}</tr></thead>
                 <tbody>

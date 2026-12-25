@@ -32,7 +32,7 @@ function Matrix({ code }: { code: string }) {
       <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-border p-3">
         <div className="flex flex-wrap items-center gap-3 text-support text-text-secondary">
           <span className="font-medium text-navy">Strength of correlation</span>
-          {[1, 2, 3].map((l) => <span key={l} className="flex items-center gap-1.5"><span className={cn('flex size-5 items-center justify-center rounded-[4px] text-[11px] font-semibold', LEVEL_STYLE[l as Level])}>{l}</span>{LEVEL_WORD[l]}</span>)}
+          {[1, 2, 3].map((l) => <span key={l} className="flex items-center gap-1.5"><span className={cn('flex size-5 items-center justify-center rounded-[4px] text-[0.6875rem] font-semibold', LEVEL_STYLE[l as Level])}>{l}</span>{LEVEL_WORD[l]}</span>)}
           <span>Select a cell to change its level.</span>
         </div>
         <div className="flex gap-2">
@@ -42,10 +42,10 @@ function Matrix({ code }: { code: string }) {
         </div>
       </div>
       <div className="print-sheet overflow-x-auto">
-        <table className="w-full min-w-[900px] border-collapse text-sm">
+        <table className="w-full min-w-[56.25rem] border-collapse text-sm">
           <thead>
             <tr className="border-b border-border bg-background text-support text-text-secondary">
-              <th scope="col" className="sticky left-0 z-10 min-w-[260px] bg-background px-3 py-2.5 text-left font-medium">Course outcome</th>
+              <th scope="col" className="sticky left-0 z-10 min-w-[16.25rem] bg-background px-3 py-2.5 text-left font-medium">Course outcome</th>
               {POS.map((p) => <th key={p.code} scope="col" title={p.title} className="px-1 py-2.5 text-center font-medium tabular">{p.code}</th>)}
             </tr>
           </thead>

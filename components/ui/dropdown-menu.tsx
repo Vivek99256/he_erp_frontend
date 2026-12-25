@@ -4,7 +4,7 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 export const DropdownMenu = D.Root; export const DropdownMenuTrigger = D.Trigger; export const DropdownMenuGroup = D.Group; export const DropdownMenuSub = D.Sub;
 export const DropdownMenuContent = React.forwardRef<React.ElementRef<typeof D.Content>, React.ComponentPropsWithoutRef<typeof D.Content>>(({ className, sideOffset = 6, align = 'end', ...p }, ref) => (
-  <D.Portal><D.Content ref={ref} sideOffset={sideOffset} align={align} className={cn('z-[60] min-w-[200px] rounded-card border border-border bg-surface p-1.5 shadow-overlay duration-card animate-in fade-in-0 zoom-in-95', className)} {...p} /></D.Portal>
+  <D.Portal><D.Content ref={ref} sideOffset={sideOffset} align={align} className={cn('z-[60] min-w-[12.5rem] rounded-card border border-border bg-surface p-1.5 shadow-overlay duration-card animate-in fade-in-0 zoom-in-95', className)} {...p} /></D.Portal>
 ));
 DropdownMenuContent.displayName = 'DropdownMenuContent';
 export const DropdownMenuItem = React.forwardRef<React.ElementRef<typeof D.Item>, React.ComponentPropsWithoutRef<typeof D.Item> & { destructive?: boolean }>(({ className, destructive, ...p }, ref) => (

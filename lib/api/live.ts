@@ -7,6 +7,7 @@ export class LiveError extends Error {
     public status: number,
     message: string,
     public fields?: Record<string, string[]>,
+    public blocking?: string[],
   ) {
     super(message);
     this.name = 'LiveError';
@@ -45,7 +46,7 @@ async function request<T>(
   }
   if (res.status === 401 && typeof window !== 'undefined') window.location.assign('/login');
   const json = await res.json().catch(() => null);
-  if (!res.ok) throw new LiveError(res.status, json?.error?.message ?? json?.message ?? 'Something went wrong', json?.error?.fields);
+  if (!res.ok) throw new LiveError(res.status, json?.error?.message ?? json?.message ?? 'Something went wrong', json?.error?.fields, json?.error?.blocking);
   return json as T;
 }
 

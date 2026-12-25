@@ -124,7 +124,7 @@ const SYNONYM_GROUPS: readonly (readonly string[])[] = [
   ['task', 'tasks'],
   ['consent'],
   ['certificate', 'certificates'],
-  ['lms', 'learning'],
+  ['lms', 'learning', 'lms pal'],
   ['pbas', 'appraisal'],
   ['sqaa', 'naac', 'accreditation'],
   ['placement', 'placements'],

@@ -208,15 +208,15 @@ function LiveStudentDirectory() {
             lookups={lookups}
             value={draft}
             onChange={(next) => setDraft((d) => ({ ...d, ...next }))}
-            fieldClassName="min-w-[120px] flex-1"
+            fieldClassName="min-w-[7.5rem] flex-1"
           />
-          <Field label="GR NO." className="min-w-[100px] flex-1">
+          <Field label="GR NO." className="min-w-[6.25rem] flex-1">
             {(a) => <Input {...a} value={draft.grNo} onChange={(e) => setDraft((d) => ({ ...d, grNo: e.target.value }))} placeholder="GR No." />}
           </Field>
-          <Field label="Last Name" className="min-w-[105px] flex-1">
+          <Field label="Last Name" className="min-w-[6.5625rem] flex-1">
             {(a) => <Input {...a} value={draft.lastName} onChange={(e) => setDraft((d) => ({ ...d, lastName: e.target.value }))} placeholder="Last name" />}
           </Field>
-          <Field label="First Name" className="min-w-[105px] flex-1">
+          <Field label="First Name" className="min-w-[6.5625rem] flex-1">
             {(a) => <Input {...a} value={draft.firstName} onChange={(e) => setDraft((d) => ({ ...d, firstName: e.target.value }))} placeholder="First name" />}
           </Field>
 
@@ -227,7 +227,7 @@ function LiveStudentDirectory() {
               onCheckedChange={(v) => setDraft((d) => ({ ...d, inactiveOnly: v === true }))}
             />
             <OptionLabel id="inactive-students-check">
-              <span className="whitespace-nowrap text-[13px]">In-active</span>
+              <span className="whitespace-nowrap text-[0.8125rem]">In-active</span>
             </OptionLabel>
           </div>
 
@@ -377,7 +377,8 @@ function EditStudentDialog({
     last_name: row.last_name ?? '',
     father_name: row.father_name ?? '',
     mother_name: row.mother_name ?? '',
-    gender: row.gender === 'F' || row.gender === 'Female' ? 'F' : 'M',
+    // keep what is stored; a blank or unknown value must be chosen by the user, not silently saved as Male
+    gender: ({ M: 'M', Male: 'M', F: 'F', Female: 'F', O: 'O', Other: 'O' } as Record<string, string>)[row.gender ?? ''] ?? '',
     dob: row.dob ?? '',
     mobile: row.mobile ?? '',
     email: row.email ?? '',

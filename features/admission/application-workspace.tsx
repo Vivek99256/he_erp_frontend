@@ -6,6 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -16,6 +19,53 @@ import {
 } from '@/services/admission';
 import { toast } from '@/stores/toast-store';
 
+interface PromptField { key: string; label: string; type?: 'text' | 'date' | 'select'; required?: boolean; options?: { value: string; label: string }[]; initial?: string; helper?: string }
+export interface PromptSpec { title: string; description?: string; confirmLabel: string; fields: PromptField[]; submit: (values: Record<string, string>) => Promise<void> }
+
+/** Asks the officer for the facts an audited action needs (reason, remarks, deadline) instead of sending a canned value. */
+export function PromptDialog({ spec, onClose }: { spec: PromptSpec | null; onClose: () => void }) {
+  const [values, setValues] = React.useState<Record<string, string>>({});
+  const [saving, setSaving] = React.useState(false);
+  React.useEffect(() => {
+    setValues(Object.fromEntries((spec?.fields ?? []).map((f) => [f.key, f.initial ?? ''])));
+  }, [spec]);
+  const missing = (spec?.fields ?? []).some((f) => f.required && !(values[f.key] ?? '').trim());
+  const go = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!spec || missing) return;
+    setSaving(true);
+    try {
+      await spec.submit(values);
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <Dialog open={spec !== null} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent title={spec?.title ?? ''} description={spec?.description} size="md">
+        <form onSubmit={go} className="space-y-3">
+          {(spec?.fields ?? []).map((f) => (
+            <Field key={f.key} label={f.label} required={f.required} helper={f.helper}>
+              {(a) =>
+                f.type === 'select' ? (
+                  <Select {...a} value={values[f.key] ?? ''} onValueChange={(v) => setValues((p) => ({ ...p, [f.key]: v }))} options={f.options ?? []} />
+                ) : (
+                  <Input {...a} type={f.type === 'date' ? 'date' : 'text'} value={values[f.key] ?? ''} onChange={(e) => setValues((p) => ({ ...p, [f.key]: e.target.value }))} />
+                )
+              }
+            </Field>
+          ))}
+          <div className="flex justify-end gap-2 pt-1">
+            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={missing} loading={saving}>{spec?.confirmLabel}</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function AdmissionApplicationWorkspace({
   enquiryId,
   onClose,
@@ -25,6 +75,7 @@ export function AdmissionApplicationWorkspace({
 }) {
   const qc = useQueryClient();
   const [busy, setBusy] = React.useState(false);
+  const [prompt, setPrompt] = React.useState<PromptSpec | null>(null);
 
   const q = useQuery({
     queryKey: ['live', 'admission-detail', enquiryId],
@@ -56,6 +107,18 @@ export function AdmissionApplicationWorkspace({
     }
   };
 
+  /** Open a prompt; on submit run the action with the typed values. */
+  const ask = (spec: Omit<PromptSpec, 'submit'> & { action: string; extra?: Record<string, unknown> }) =>
+    setPrompt({
+      title: spec.title,
+      description: spec.description,
+      confirmLabel: spec.confirmLabel,
+      fields: spec.fields,
+      submit: (values) => doAction(spec.action, { ...(spec.extra ?? {}), ...values }),
+    });
+
+  const can: Record<string, boolean> = d?.can ?? {};
+
   const verifyDoc = async (docId: number) => {
     setBusy(true);
     try {
@@ -69,20 +132,31 @@ export function AdmissionApplicationWorkspace({
     }
   };
 
-  const rejectDoc = async (docId: number) => {
-    setBusy(true);
-    try {
-      const res = await rejectAdmissionDocument(docId, 'Needs clearer copy', 'resubmit');
-      toast.success('Updated', res.message);
-      await q.refetch();
-    } catch (err) {
-      toast.error('Failed', (err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const rejectDoc = (docId: number) =>
+    setPrompt({
+      title: 'Reject document',
+      description: 'The applicant is told why. Choose whether they may upload a corrected copy.',
+      confirmLabel: 'Reject document',
+      fields: [
+        { key: 'reason', label: 'Reason', required: true, helper: 'At least 3 characters.' },
+        { key: 'mode', label: 'Outcome', type: 'select', initial: 'resubmit', options: [{ value: 'resubmit', label: 'Ask for a new copy' }, { value: 'reject', label: 'Reject permanently' }] },
+      ],
+      submit: async (v) => {
+        setBusy(true);
+        try {
+          const res = await rejectAdmissionDocument(docId, v.reason, v.mode === 'reject' ? 'reject' : 'resubmit');
+          toast.success('Updated', res.message);
+          await q.refetch();
+        } catch (err) {
+          toast.error('Failed', (err as Error).message);
+        } finally {
+          setBusy(false);
+        }
+      },
+    });
 
   return (
+    <>
     <Dialog open={enquiryId !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent title={`Application · ${fullName}`} size="lg">
         {q.isLoading || !d ? (
@@ -148,37 +222,58 @@ export function AdmissionApplicationWorkspace({
                 </Card>
 
                 <div className="flex flex-wrap gap-2">
-                  {!d.applicant?.form && (
+                  {can.manage && !d.applicant?.form && (
                     <Button size="sm" variant="outline" disabled={busy} onClick={() => doAction('convert')}>
                       Create Application Form
                     </Button>
                   )}
-                  {wf?.application_status !== 'submitted' && (
+                  {can.manage && wf?.application_status !== 'submitted' && (
                     <Button size="sm" disabled={busy} onClick={() => doAction('submit')}>
                       <Send className="size-3.5" />
                       Submit Application
                     </Button>
                   )}
-                  <Button size="sm" variant="outline" disabled={busy} onClick={() => doAction('evaluate_eligibility')}>
-                    <ShieldCheck className="size-3.5" />
-                    Evaluate Eligibility
-                  </Button>
-                  {wf?.eligibility_status !== 'eligible' && (
+                  {can.manage && wf?.application_status === 'submitted' && wf?.confirmation_status !== 'confirmed' && (
                     <Button
                       size="sm"
                       variant="outline"
                       disabled={busy}
-                      onClick={() => doAction('override_eligibility', { status: 'eligible', reason: 'Verified manually' })}
+                      onClick={() => ask({ action: 'reopen', title: 'Reopen application', description: 'The applicant can correct the form again.', confirmLabel: 'Reopen', fields: [{ key: 'reason', label: 'Reason', required: true }] })}
                     >
-                      Mark Eligible
+                      Reopen
                     </Button>
                   )}
-                  <Button size="sm" variant="outline" disabled={busy} onClick={() => doAction('select')}>
-                    Select (Merit)
-                  </Button>
-                  <Button size="sm" variant="outline" disabled={busy} onClick={() => doAction('waitlist')}>
-                    Waitlist
-                  </Button>
+                  {can.manage && (
+                    <Button size="sm" variant="outline" disabled={busy} onClick={() => doAction('evaluate_eligibility')}>
+                      <ShieldCheck className="size-3.5" />
+                      Evaluate Eligibility
+                    </Button>
+                  )}
+                  {can.override && wf?.eligibility_status !== 'eligible' && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => ask({ action: 'override_eligibility', title: 'Manual eligibility decision', description: 'This overrides the rules and is recorded in the audit trail.', confirmLabel: 'Record decision', fields: [{ key: 'status', label: 'Decision', type: 'select', initial: 'eligible', options: [{ value: 'eligible', label: 'Eligible' }, { value: 'needs_review', label: 'Needs review' }, { value: 'ineligible', label: 'Ineligible' }] }, { key: 'reason', label: 'Reason', required: true, helper: 'At least 5 characters.' }] })}
+                    >
+                      Override eligibility
+                    </Button>
+                  )}
+                  {can.decide && (
+                    <>
+                      <Button size="sm" variant="outline" disabled={busy} onClick={() => ask({ action: 'select', title: 'Select applicant', confirmLabel: 'Select', fields: [{ key: 'remarks', label: 'Remarks (optional)' }] })}>
+                        Select (Merit)
+                      </Button>
+                      <Button size="sm" variant="outline" disabled={busy} onClick={() => ask({ action: 'waitlist', title: 'Waitlist applicant', confirmLabel: 'Waitlist', fields: [{ key: 'remarks', label: 'Remarks', required: true }] })}>
+                        Waitlist
+                      </Button>
+                      <Button size="sm" variant="ghost" disabled={busy} onClick={() => ask({ action: 'reject', title: 'Reject applicant', description: 'Withdraw any live offer first.', confirmLabel: 'Reject', fields: [{ key: 'remarks', label: 'Remarks', required: true }] })}>
+                        <XCircle className="size-3.5 text-danger-fg" />
+                        Reject
+                      </Button>
+                    </>
+                  )}
+                  {!can.manage && !can.decide && !can.override && <p className="text-support text-text-secondary">You can view this application but not change it.</p>}
                 </div>
               </TabsContent>
 
@@ -199,7 +294,7 @@ export function AdmissionApplicationWorkspace({
                             {doc.status}
                           </Badge>
                         </div>
-                        <div className="flex gap-1.5">
+                        <div className={can.documents ? 'flex gap-1.5' : 'hidden'}>
                           <Button size="sm" variant="outline" disabled={busy} onClick={() => verifyDoc(doc.id)}>
                             <CheckCircle2 className="size-3.5" />
                             Verify
@@ -215,15 +310,17 @@ export function AdmissionApplicationWorkspace({
               </TabsContent>
 
               <TabsContent value="offers" className="space-y-3">
-                <div className="flex justify-end">
-                  <Button
-                    size="sm"
-                    disabled={busy}
-                    onClick={() => doAction('issue_offer', { standard_id: wf?.standard_id })}
-                  >
-                    Issue Seat Offer
-                  </Button>
-                </div>
+                {can.offer && (
+                  <div className="flex justify-end">
+                    <Button
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => ask({ action: 'issue_offer', extra: { standard_id: wf?.standard_id }, title: 'Issue seat offer', description: 'The applicant must respond by this date or the offer expires.', confirmLabel: 'Issue offer', fields: [{ key: 'expiry_date', label: 'Respond by', type: 'date', required: true }, { key: 'notes', label: 'Notes (optional)' }] })}
+                    >
+                      Issue Seat Offer
+                    </Button>
+                  </div>
+                )}
                 <Card className="divide-y divide-border p-3.5">
                   {(d.offers ?? []).length === 0 ? (
                     <p className="py-4 text-center text-sm text-text-secondary">No offers issued yet.</p>
@@ -234,25 +331,28 @@ export function AdmissionApplicationWorkspace({
                           <p className="text-sm font-medium">Offer #{of.id}</p>
                           <p className="text-support text-text-secondary">
                             Status: <span className="capitalize font-medium">{of.status}</span>
-                            {of.expires_at ? ` · Expires ${of.expires_at}` : ''}
+                            {of.expiry_date ? ` · Respond by ${of.expiry_date}` : ''}
                           </p>
                         </div>
-                        {of.status === 'issued' && (
+                        {can.offer && (of.status === 'issued' || of.status === 'accepted') && (
                           <div className="flex gap-1.5">
+                            {of.status === 'issued' && (
+                              <>
+                                <Button size="sm" disabled={busy} onClick={() => doAction('respond_offer', { offer_id: of.id, decision: 'accept' })}>
+                                  Accept
+                                </Button>
+                                <Button size="sm" variant="outline" disabled={busy} onClick={() => doAction('respond_offer', { offer_id: of.id, decision: 'decline' })}>
+                                  Decline
+                                </Button>
+                              </>
+                            )}
                             <Button
                               size="sm"
+                              variant="ghost"
                               disabled={busy}
-                              onClick={() => doAction('respond_offer', { offer_id: of.id, decision: 'accept' })}
+                              onClick={() => ask({ action: 'withdraw_offer', extra: { offer_id: of.id }, title: 'Withdraw offer', confirmLabel: 'Withdraw', fields: [{ key: 'reason', label: 'Reason', required: true }] })}
                             >
-                              Accept
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              disabled={busy}
-                              onClick={() => doAction('respond_offer', { offer_id: of.id, decision: 'decline' })}
-                            >
-                              Decline
+                              Withdraw
                             </Button>
                           </div>
                         )}
@@ -264,31 +364,46 @@ export function AdmissionApplicationWorkspace({
 
               <TabsContent value="checklist" className="space-y-3">
                 <Card className="divide-y divide-border p-3.5">
-                  {(d.checklist ?? []).map((item: any, idx: number) => (
-                    <div key={idx} className="flex items-center justify-between py-2 first:pt-0 last:pb-0">
-                      <span className="text-sm">{item.label}</span>
-                      <Badge variant={item.passed ? 'success' : 'warning'}>{item.passed ? 'Passed' : 'Pending'}</Badge>
+                  {(d.checklist?.items ?? []).map((item: any) => (
+                    <div key={item.key} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                      <div>
+                        <span className="text-sm">{item.label}</span>
+                        {item.detail && !item.ok ? <p className="text-support text-text-secondary">{item.detail}</p> : null}
+                      </div>
+                      <Badge variant={item.ok ? 'success' : item.required ? 'warning' : 'neutral'}>{item.ok ? 'Passed' : item.required ? 'Blocking' : 'Not required'}</Badge>
                     </div>
                   ))}
                 </Card>
-                {wf?.confirmation_status !== 'confirmed' && (
+                {can.confirm && wf?.confirmation_status !== 'confirmed' && (
                   <div className="flex justify-end gap-2">
                     <Button
                       size="sm"
                       variant="outline"
                       disabled={busy}
-                      onClick={() => doAction('set_confirmation_status', { status: 'on_hold', reason: 'Pending check' })}
+                      onClick={() => ask({ action: 'set_confirmation_status', title: 'Change admission status', confirmLabel: 'Update', fields: [{ key: 'status', label: 'Status', type: 'select', initial: 'on_hold', options: [{ value: 'on_hold', label: 'On hold' }, { value: 'cancelled', label: 'Cancelled' }, { value: 'pending', label: 'Pending' }] }, { key: 'reason', label: 'Reason', required: true }] })}
                     >
-                      Put on Hold
+                      Hold or cancel
                     </Button>
-                    <Button
-                      size="sm"
-                      disabled={busy}
-                      onClick={() => doAction('confirm', { override_reason: 'Confirmed via ERP portal' })}
-                    >
-                      <UserCheck className="size-3.5" />
-                      Confirm Admission
-                    </Button>
+                    {d.checklist?.can_confirm ? (
+                      <Button size="sm" disabled={busy} onClick={() => doAction('confirm')}>
+                        <UserCheck className="size-3.5" />
+                        Confirm Admission
+                      </Button>
+                    ) : can.override && d.checklist?.can_override ? (
+                      <Button
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => ask({ action: 'confirm', title: 'Confirm past blocking checks', description: 'Some checks are not met. The reason is recorded in the audit trail.', confirmLabel: 'Confirm admission', fields: [{ key: 'override_reason', label: 'Reason for overriding', required: true }] })}
+                      >
+                        <UserCheck className="size-3.5" />
+                        Confirm with override
+                      </Button>
+                    ) : (
+                      <Button size="sm" disabled>
+                        <UserCheck className="size-3.5" />
+                        Blocked by checklist
+                      </Button>
+                    )}
                   </div>
                 )}
               </TabsContent>
@@ -297,5 +412,7 @@ export function AdmissionApplicationWorkspace({
         )}
       </DialogContent>
     </Dialog>
+    <PromptDialog spec={prompt} onClose={() => setPrompt(null)} />
+    </>
   );
 }

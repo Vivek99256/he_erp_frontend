@@ -26,7 +26,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="z-40 md:sticky md:top-0 shadow-card"><AppHeader /><ThreeLevelNav /><ModuleToolStrip /><GroupBanner /></div>
       {!onDashboard && (
         <div className="no-print border-b border-border/60 bg-background px-4 py-1.5 md:px-6">
-          <div className="mx-auto flex max-w-[2200px] items-center justify-between gap-3">
+          <div className="mx-auto flex max-w-[137.5rem] items-center justify-between gap-3">
             <Breadcrumbs />
             <div className="flex shrink-0 items-center gap-1">
               <Tooltip content={density === 'compact' ? 'Switch to comfortable density' : 'Switch to compact density'}>
@@ -40,9 +40,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       )}
-      <main id="main" className="mx-auto w-full max-w-[2200px] flex-1 px-4 pb-10 pt-3.5 md:px-6 2xl:px-10">{children}</main>
+      <main id="main" className="mx-auto w-full max-w-[137.5rem] flex-1 px-4 pb-10 pt-3.5 md:px-6 2xl:px-10">{children}</main>
       <footer className="no-print border-t border-border bg-surface px-4 py-3 text-support text-subtle md:px-6">
-        <div className="mx-auto flex max-w-[2200px] flex-wrap items-center justify-between gap-2"><span>&copy; 2026 Scholar Clone College ERP</span><span>{live ? 'Connected to the ERP backend. Screens without a live source still show sample data.' : 'Frontend preview build - sample data, no backend connected'}</span></div>
+        <div className="mx-auto flex max-w-[137.5rem] flex-wrap items-center justify-between gap-2"><span>&copy; 2026 Scholar Clone College ERP</span><span>{live ? 'Connected to the ERP backend' : 'Frontend preview build - sample data, no backend connected'}</span></div>
       </footer>
       <SessionSync />
       <CommandPalette />

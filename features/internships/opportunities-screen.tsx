@@ -151,7 +151,7 @@ export function InternshipOpportunitiesScreen(_props: CustomProps) {
     <div className="space-y-4">
       <Card className="p-3.5">
         <div data-density="compact" className="group/form flex flex-wrap items-end gap-2.5">
-          <Field label="Internship Type" className="min-w-[150px] flex-1">
+          <Field label="Internship Type" className="min-w-[9.375rem] flex-1">
             {(a) => (
               <Select
                 {...a}
@@ -161,7 +161,7 @@ export function InternshipOpportunitiesScreen(_props: CustomProps) {
               />
             )}
           </Field>
-          <Field label="Mode" className="min-w-[120px] flex-1">
+          <Field label="Mode" className="min-w-[7.5rem] flex-1">
             {(a) => (
               <Select
                 {...a}
@@ -171,7 +171,7 @@ export function InternshipOpportunitiesScreen(_props: CustomProps) {
               />
             )}
           </Field>
-          <Field label="Stipend" className="min-w-[120px] flex-1">
+          <Field label="Stipend" className="min-w-[7.5rem] flex-1">
             {(a) => (
               <Select
                 {...a}
@@ -181,7 +181,7 @@ export function InternshipOpportunitiesScreen(_props: CustomProps) {
               />
             )}
           </Field>
-          <Field label="Status" className="min-w-[120px] flex-1">
+          <Field label="Status" className="min-w-[7.5rem] flex-1">
             {(a) => (
               <Select
                 {...a}

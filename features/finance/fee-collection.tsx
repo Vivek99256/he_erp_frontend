@@ -190,7 +190,7 @@ function Counter({ student, dues, settled, seq, top, onCollected }: { top: React
         <CardContent>
           {dues.length === 0 ? <EmptyState title="No dues generated" description="Assign a fee structure to this student first." /> : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+              <table className="w-full min-w-[47.5rem] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-border text-support text-text-secondary">
                     <th className="w-10 px-2 py-2"><Checkbox aria-label="Select all payable instalments" checked={allSelected ? true : chosen.length > 0 ? 'indeterminate' : false} onCheckedChange={(v) => setPicked(v === true ? payable.map((d) => d.id) : [])} disabled={payable.length === 0} /></th>

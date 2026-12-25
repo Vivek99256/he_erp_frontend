@@ -77,7 +77,7 @@ function TimetableGrid({ mode, label }: { mode: 'class' | 'faculty'; label: stri
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] table-fixed border-collapse text-sm">
+          <table className="w-full min-w-[53.75rem] table-fixed border-collapse text-sm">
             <caption className="sr-only">Weekly timetable</caption>
             <thead>
               <tr className="border-b border-border bg-background">
@@ -99,11 +99,11 @@ function TimetableGrid({ mode, label }: { mode: 'class' | 'faculty'; label: stri
                     return (
                       <td key={d} className="p-1.5">
                         <button type="button" disabled={mode !== 'class'} onClick={() => open(d, p.id)} aria-label={s ? `${d} ${p.title}: ${s.subject}. Edit` : `${d} ${p.title}: free. Assign`}
-                          className={cn('flex min-h-[78px] w-full flex-col rounded-control border p-2 text-left transition-colors duration-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                          className={cn('flex min-h-[4.875rem] w-full flex-col rounded-control border p-2 text-left transition-colors duration-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                             s ? (s.type === 'Practical' ? 'border-info/30 bg-info/5' : 'border-primary/20 bg-primary-soft/60') : 'border-dashed border-border bg-background/50', mode === 'class' && 'hover:border-primary')}>
                           {s ? (
                             <>
-                              <span className="line-clamp-2 text-[13px] font-semibold leading-tight text-navy">{s.subject}</span>
+                              <span className="line-clamp-2 text-[0.8125rem] font-semibold leading-tight text-navy">{s.subject}</span>
                               <span className="mt-1 truncate text-support text-text-secondary">{s.faculty}</span>
                               <span className="mt-auto flex items-center gap-1 pt-1 text-support text-subtle">{s.room}{s.type === 'Practical' && <Badge variant="info" className="ml-auto px-1.5 py-0">Lab</Badge>}</span>
                             </>
@@ -188,7 +188,7 @@ export function GenerateTimetable({ label }: CustomProps) {
         </Card>
 
         <div className="space-y-4 lg:col-span-3">
-          {phase === 'idle' && <Card className="flex min-h-[320px] flex-col items-center justify-center gap-2 p-8 text-center"><CalendarClock className="size-10 text-primary" strokeWidth={1.5} aria-hidden /><h2 className="text-card-title text-navy">No timetable generated yet</h2><p className="max-w-sm text-sm text-text-secondary">Choose a class and constraints, then run the generator. A draft is created; nothing is published until you confirm.</p></Card>}
+          {phase === 'idle' && <Card className="flex min-h-[20rem] flex-col items-center justify-center gap-2 p-8 text-center"><CalendarClock className="size-10 text-primary" strokeWidth={1.5} aria-hidden /><h2 className="text-card-title text-navy">No timetable generated yet</h2><p className="max-w-sm text-sm text-text-secondary">Choose a class and constraints, then run the generator. A draft is created; nothing is published until you confirm.</p></Card>}
           {phase === 'running' && (
             <Card className="space-y-4 p-6" aria-live="polite">
               <div className="flex items-center justify-between"><h2 className="text-card-title text-navy">Generating draft</h2><span className="tabular text-sm text-text-secondary">{progress}%</span></div>

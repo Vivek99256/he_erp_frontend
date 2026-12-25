@@ -87,7 +87,7 @@ export function PromotionScreen({ label }: CustomProps) {
           {rows.some((r) => r.fees === 'Due') && <Alert variant="warning" title="Outstanding fees found" className="mb-4">{rows.filter((r) => r.fees === 'Due').length} students have dues. They are marked for detention by default; change the decision if the office has approved the move.</Alert>}
           <Card className="overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-sm">
+              <table className="w-full min-w-[47.5rem] text-sm">
                 <caption className="sr-only">Students and their roll-over decision</caption>
                 <thead><tr className="border-b border-border bg-background text-left text-support text-text-secondary">
                   <th scope="col" className="w-10 px-3 py-2.5"><Checkbox checked={allOn ? true : picked.size ? 'indeterminate' : false} onCheckedChange={(v) => setPicked(v === true ? new Set(rows.map((r) => r.id)) : new Set())} aria-label="Select all students" /></th>

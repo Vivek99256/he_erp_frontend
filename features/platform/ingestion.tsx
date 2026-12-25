@@ -85,7 +85,7 @@ export function IngestionScreen({ label }: CustomProps) {
         <Card className="p-5">
           <div className="mb-3"><h2 className="text-section text-navy">Match fields</h2><p className="text-sm text-text-secondary">Each column in {fileName} goes to a field in the ERP. Required fields must be matched.</p></div>
           {missing > 0 && <Alert variant="warning" className="mb-3">{missing} required column(s) are skipped. Match them to continue.</Alert>}
-          <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-sm">
+          <div className="overflow-x-auto"><table className="w-full min-w-[38.75rem] text-sm">
             <caption className="sr-only">Column mapping</caption>
             <thead><tr className="border-b border-border text-left text-support text-text-secondary"><th scope="col" className="py-2 pr-3 font-medium">Column in your file</th><th scope="col" className="px-3 py-2 font-medium">Sample value</th><th scope="col" className="px-3 py-2 font-medium">Goes to</th><th scope="col" className="py-2 pl-3 font-medium">Required</th></tr></thead>
             <tbody>{SOURCE_COLS.map((s) => (

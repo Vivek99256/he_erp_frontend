@@ -47,7 +47,7 @@ export function ReceiptSheet({ receipt }: { receipt: ReceiptData }) {
         </dl>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[420px] border-collapse text-left">
+          <table className="w-full min-w-[26.25rem] border-collapse text-left">
             <thead><tr className="border-y border-border bg-background text-support text-text-secondary"><th className="px-3 py-2 font-medium">Sr</th><th className="px-3 py-2 font-medium">Fee head</th><th className="px-3 py-2 font-medium">Instalment</th><th className="px-3 py-2 text-right font-medium">Amount</th></tr></thead>
             <tbody>
               {receipt.lines.map((l, i) => <tr key={`${l.head}-${l.instalment}-${i}`} className="border-b border-border"><td className="px-3 py-2 tabular">{i + 1}</td><td className="px-3 py-2">{l.head}</td><td className="px-3 py-2">{l.instalment}</td><td className="px-3 py-2 text-right tabular">{fmtMoney(l.amount)}</td></tr>)}

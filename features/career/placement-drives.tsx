@@ -170,7 +170,7 @@ function Pipeline({ drive, candidates, onPick, showRejected, onShowRejected, onA
             const inCol = candidates.filter((c) => c.stage === i && (showRejected || !c.rejected));
             const rejectedHere = candidates.filter((c) => c.stage === i && c.rejected).length;
             return (
-              <section key={name} aria-label={name} className="flex w-[260px] shrink-0 flex-col rounded-card border border-border bg-background">
+              <section key={name} aria-label={name} className="flex w-[16.25rem] shrink-0 flex-col rounded-card border border-border bg-background">
                 <header className="flex items-center justify-between gap-2 border-b border-border px-3 py-2"><h3 className="text-sm font-semibold text-navy">{name}</h3><Badge variant="neutral">{candidates.filter((c) => c.stage === i && !c.rejected).length}</Badge></header>
                 <ul className="max-h-[26rem] min-h-24 space-y-2 overflow-y-auto p-2">
                   {inCol.length === 0 && <li className="px-2 py-6 text-center text-support text-text-secondary">No candidates</li>}

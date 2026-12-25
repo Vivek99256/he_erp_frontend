@@ -111,7 +111,7 @@ export function PayrollRunScreen({ label }: CustomProps) {
                 <Tabs value={flaggedOnly} onValueChange={setFlaggedOnly}><TabsList aria-label="Row filter"><TabsTrigger value="all">All ({staff.length})</TabsTrigger><TabsTrigger value="flagged">Exceptions ({flagged.length})</TabsTrigger></TabsList></Tabs>
               </div>
               <div className="overflow-x-auto rounded-control border border-border">
-                <table className="w-full min-w-[980px] border-collapse text-left text-sm">
+                <table className="w-full min-w-[61.25rem] border-collapse text-left text-sm">
                   <thead><tr className="border-b border-border bg-background text-support text-text-secondary">
                     <th className="px-3 py-2 font-medium">Employee</th><th className="px-3 py-2 text-right font-medium">Basic</th><th className="px-3 py-2 text-right font-medium">Gross</th><th className="px-3 py-2 text-right font-medium">PF</th><th className="px-3 py-2 text-right font-medium">ESI</th>
                     <th className="px-3 py-2 text-right font-medium">PT</th><th className="px-3 py-2 text-right font-medium">TDS</th><th className="px-3 py-2 text-right font-medium">LOP</th><th className="px-3 py-2 text-right font-medium">Net pay</th><th className="px-3 py-2 font-medium">Exceptions</th><th className="px-3 py-2 font-medium">Hold</th>

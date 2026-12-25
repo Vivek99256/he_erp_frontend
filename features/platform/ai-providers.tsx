@@ -87,7 +87,7 @@ export function AiModelsScreen({ label }: CustomProps) {
         <TabsContent value="catalogue"><EnterpriseDataTable<Model> columns={cols} data={MODELS} getRowId={(m) => m.id} exportName="ai-models" searchPlaceholder="Search models..." /></TabsContent>
         <TabsContent value="overrides">
           <Card className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-sm">
+            <table className="w-full min-w-[32.5rem] text-sm">
               <caption className="sr-only">Model used by each module</caption>
               <thead><tr className="border-b border-border text-left text-support text-text-secondary"><th scope="col" className="px-5 py-3 font-medium">Module</th><th scope="col" className="px-3 py-3 font-medium">Task</th><th scope="col" className="px-3 py-3 font-medium">Model</th></tr></thead>
               <tbody>{OVERRIDES.map((o, i) => (

@@ -62,15 +62,15 @@ export function SkillMatrix({ label }: CustomProps) {
         <Card className="overflow-hidden">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border p-3 text-support text-text-secondary">
             <span className="font-medium text-navy">Proficiency</span>
-            {LEVEL_WORD.map((w, i) => <span key={w} className="flex items-center gap-1.5"><span className={cn('flex size-5 items-center justify-center rounded-[4px] text-[11px] font-semibold', LEVEL_STYLE[i])}>{i}</span>{w}</span>)}
+            {LEVEL_WORD.map((w, i) => <span key={w} className="flex items-center gap-1.5"><span className={cn('flex size-5 items-center justify-center rounded-[4px] text-[0.6875rem] font-semibold', LEVEL_STYLE[i])}>{i}</span>{w}</span>)}
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-sm">
+            <table className="w-full min-w-[45rem] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-border bg-background text-support text-text-secondary">
-                  <th scope="col" className="sticky left-0 z-10 min-w-[170px] bg-background px-3 py-2.5 text-left font-medium">Student</th>
+                  <th scope="col" className="sticky left-0 z-10 min-w-[10.625rem] bg-background px-3 py-2.5 text-left font-medium">Student</th>
                   {skills.map((s) => <th key={s.skill} scope="col" className="px-2 py-2.5 text-center font-medium">{s.skill}<span className="block font-normal text-subtle">needs {s.need}</span></th>)}
-                  <th scope="col" className="min-w-[140px] px-3 py-2.5 text-left font-medium">Readiness</th>
+                  <th scope="col" className="min-w-[8.75rem] px-3 py-2.5 text-left font-medium">Readiness</th>
                 </tr>
               </thead>
               <tbody>

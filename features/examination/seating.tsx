@@ -65,13 +65,13 @@ export function SeatingPlan({ label }: CustomProps) {
           </div>
           <div className="mb-2 rounded-control bg-background py-1 text-center text-support font-medium text-text-secondary">Front of hall and invigilator desk</div>
           <div className="overflow-x-auto pb-1">
-            <div role="group" aria-label={`Seating plan for ${room}`} className="grid min-w-[520px] gap-1.5" style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}>
+            <div role="group" aria-label={`Seating plan for ${room}`} className="grid min-w-[32.5rem] gap-1.5" style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}>
               {seats.map((s) => (
                 <button key={s.n} type="button" onClick={() => setPicked(picked === s.n ? null : s.n)} aria-pressed={picked === s.n}
                   aria-label={s.roll ? `Seat ${s.n}, ${s.roll}, ${s.prog?.name}` : `Seat ${s.n}, empty`}
                   className={cn('flex h-14 flex-col items-center justify-center rounded-control border text-center transition-shadow', s.prog ? s.prog.tone : 'border-dashed border-border text-subtle', picked === s.n && 'ring-2 ring-primary')}>
-                  <span className="text-[10px] opacity-70">{s.n}</span>
-                  <span className="tabular text-[12px] font-semibold leading-tight">{s.roll ?? '-'}</span>
+                  <span className="text-[0.625rem] opacity-70">{s.n}</span>
+                  <span className="tabular text-[0.75rem] font-semibold leading-tight">{s.roll ?? '-'}</span>
                 </button>
               ))}
             </div>

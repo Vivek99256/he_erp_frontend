@@ -110,7 +110,7 @@ export function AttendanceMark({ label }: CustomProps) {
               <div role="group" aria-label={`Attendance for ${s.name}`} className="flex shrink-0 gap-1.5 pl-10 sm:pl-0">
                 {MARKS.map(({ v, label: l, Icon, on }) => (
                   <button key={v} type="button" aria-pressed={marks[s.id] === v} onClick={() => set(s.id, v)}
-                    className={cn('inline-flex h-8 items-center gap-1 rounded-control border px-2.5 text-[13px] font-medium transition-colors duration-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', marks[s.id] === v ? on : 'border-border bg-surface text-text-secondary hover:border-sky hover:bg-background')}>
+                    className={cn('inline-flex h-8 items-center gap-1 rounded-control border px-2.5 text-[0.8125rem] font-medium transition-colors duration-btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', marks[s.id] === v ? on : 'border-border bg-surface text-text-secondary hover:border-sky hover:bg-background')}>
                     <Icon className="size-3.5" aria-hidden />{l}
                   </button>
                 ))}

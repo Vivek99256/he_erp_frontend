@@ -56,7 +56,7 @@ export function NaacCriteria({ label }: CustomProps) {
         <Card className="mt-4 overflow-hidden">
           <div className="border-b border-border p-4"><h2 className="text-card-title text-navy">Criterion {sel.no}: key indicators</h2><p className="text-support text-text-secondary">{sel.title}</p></div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] border-collapse text-sm">
+            <table className="w-full min-w-[35rem] border-collapse text-sm">
               <thead><tr className="border-b border-border bg-background text-left text-support text-text-secondary"><th scope="col" className="px-4 py-2.5 font-medium">Indicator</th><th scope="col" className="px-4 py-2.5 font-medium">Type</th><th scope="col" className="px-4 py-2.5 text-right font-medium">Documents</th><th scope="col" className="px-4 py-2.5 font-medium">Status</th></tr></thead>
               <tbody>{rows.map((r) => <tr key={r.code} className="border-b border-border last:border-0"><td className="px-4 py-2.5"><span className="font-semibold tabular text-navy">{r.code}</span> {r.title}</td><td className="px-4 py-2.5"><Badge variant="neutral">{r.kind}</Badge></td><td className="px-4 py-2.5 text-right tabular">{r.docs}</td><td className="px-4 py-2.5"><StatusBadge status={r.status} /></td></tr>)}</tbody>
             </table>
@@ -110,7 +110,7 @@ export function SsrProgress({ label }: CustomProps) {
           <ul className="divide-y divide-border">
             {SECTIONS.map((s) => (
               <li key={s.title} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-                <div className="min-w-[200px] flex-1"><p className="text-sm font-medium">{s.title}</p><p className="text-support text-subtle">{s.owner}</p></div>
+                <div className="min-w-[12.5rem] flex-1"><p className="text-sm font-medium">{s.title}</p><p className="text-support text-subtle">{s.owner}</p></div>
                 <div className="flex w-48 items-center gap-2"><Progress value={s.pct} tone={s.pct === 100 ? 'success' : s.pct >= 60 ? 'primary' : 'warning'} label={`${s.title} progress`} /><span className="tabular w-9 text-right text-support text-text-secondary">{s.pct}%</span></div>
                 <StatusBadge status={s.pct === 100 ? 'Completed' : s.pct === 0 ? 'Not started' : s.pct >= 60 ? 'In progress' : 'Needs attention'} />
               </li>

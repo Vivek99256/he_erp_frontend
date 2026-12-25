@@ -16,7 +16,7 @@ export const buttonVariants = cva(
         ghost: 'text-text-secondary hover:bg-primary-soft hover:text-primary',
         destructive: 'bg-danger text-primary-foreground hover:bg-danger-fg',
       },
-      size: { sm: 'h-8 px-3 text-[13px]', md: 'h-10 px-4', lg: 'h-11 px-5 text-[15px]', icon: 'h-10 w-10', 'icon-sm': 'h-8 w-8' },
+      size: { sm: 'h-8 px-3 text-[0.8125rem]', md: 'h-10 px-4', lg: 'h-11 px-5 text-[0.9375rem]', icon: 'h-10 w-10', 'icon-sm': 'h-8 w-8' },
     },
     defaultVariants: { variant: 'primary', size: 'md' },
   },

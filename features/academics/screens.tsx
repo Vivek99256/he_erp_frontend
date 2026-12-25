@@ -249,6 +249,8 @@ export const academicsScreens: ScreenMap = {
   'academics.students.optionalSubjects': lazyCustom(() => import('@/features/students/optional-subject-screen').then((m) => m.OptionalSubjectScreen)),
   'academics.students.quotas': lazyCustom(() => import('@/features/students/master-crud-screens').then((m) => m.StudentQuotaScreen)),
   'academics.students.houses': lazyCustom(() => import('@/features/students/master-crud-screens').then((m) => m.StudentHouseScreen)),
+  'academics.students.healthRecords': lazyCustom(() => import('@/features/students/health-screen').then((m) => m.StudentHealthScreen)),
+  'academics.students.infirmary': lazyCustom(() => import('@/features/students/infirmary-screen').then((m) => m.StudentInfirmaryScreen)),
   'academics.students.reportRegister': list({
     title: 'Student register report',
     description: 'Enrolled students across standards and divisions.',

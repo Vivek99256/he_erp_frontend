@@ -181,6 +181,8 @@ export interface LogbookEntry {
 }
 
 export interface LogbookPayload {
+  /** false for students: only staff review entries. */
+  can_review: boolean;
   cadence: 'none' | 'daily' | 'weekly';
   expected_entries: number;
   logged_entries: number;
@@ -210,6 +212,8 @@ export interface EvaluationPayload {
 }
 
 export interface VivaPayload {
+  /** false for students: they submit the report, staff schedule and mark the viva. */
+  can_manage: boolean;
   require_report_viva: boolean;
   evaluation_components: EvaluationComponentRule[];
   viva: {
@@ -288,7 +292,7 @@ export const submitApplication = (body: Record<string, unknown>) =>
   livePost<{ message: string; data: { id: number } }>('internships/applications', body);
 
 export const decideApplications = (body: { application_ids: number[]; status: 'shortlisted' | 'allocated' | 'rejected'; remark?: string }) =>
-  livePost<{ message: string }>('internships/applications/decision', body);
+  livePost<{ message: string; data: { updated: number; skipped: { id: number; reason: string }[] } }>('internships/applications/decision', body);
 
 export const fetchInternshipRecords = (params: { type_id?: string; status?: string } = {}) =>
   liveGet<{ data: InternshipRecordRow[] }>('internships/records', params).then((r) => r.data);
@@ -323,8 +327,9 @@ export const fetchViva = (recordId: number) =>
 export const saveViva = (recordId: number, body: Record<string, unknown>) =>
   livePost<{ message: string }>(`internships/records/${recordId}/viva`, body);
 
-export const completeInternship = (recordId: number, body: Record<string, unknown> = {}) =>
-  livePost<{ message: string }>(`internships/records/${recordId}/complete`, body);
+/** The server calculates score, grade, credits and certificate; it refuses until the policy is met. */
+export const completeInternship = (recordId: number) =>
+  livePost<{ message: string; data: { total_score: number; grade_awarded: string | null; credits_awarded: number | null; passed: boolean } }>(`internships/records/${recordId}/complete`, {});
 
 export const fetchStudentHub = (studentId?: number) =>
   liveGet<{ data: StudentHubPayload }>('internships/student-hub', studentId ? { student_id: studentId } : {}).then((r) => r.data);

@@ -471,7 +471,7 @@ export function InternshipPolicyScreen(_props: CustomProps) {
                       return (
                         <div key={doc.key} className="flex items-center gap-2">
                           <Checkbox id={did} checked={draft.required_documents.includes(doc.key)} onCheckedChange={() => toggleDoc(doc.key)} />
-                          <OptionLabel id={did}><span className="text-[13px]">{doc.label}</span></OptionLabel>
+                          <OptionLabel id={did}><span className="text-[0.8125rem]">{doc.label}</span></OptionLabel>
                         </div>
                       );
                     })}

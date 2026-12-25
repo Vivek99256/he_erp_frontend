@@ -34,11 +34,11 @@ export function MarkGrid({ students, cols, values, absent, onChange, onAbsent, e
   };
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-sm">
+      <table className="w-full min-w-[40rem] border-collapse text-sm">
         <thead>
           <tr className="border-b border-border bg-background text-left text-support text-text-secondary">
             <th scope="col" className="sticky left-0 z-10 w-14 bg-background px-3 py-2.5 font-medium">Roll</th>
-            <th scope="col" className="sticky left-14 z-10 min-w-[180px] bg-background px-3 py-2.5 font-medium">Student</th>
+            <th scope="col" className="sticky left-14 z-10 min-w-[11.25rem] bg-background px-3 py-2.5 font-medium">Student</th>
             {allowAbsent && <th scope="col" className="px-3 py-2.5 text-center font-medium">Absent</th>}
             {cols.map((c) => <th key={c.key} scope="col" className="px-3 py-2.5 text-right font-medium">{c.label}<span className="block font-normal text-subtle">out of {c.max}</span></th>)}
             {extraHeaders.map((h) => <th key={h} scope="col" className="px-3 py-2.5 text-right font-medium">{h}</th>)}
@@ -61,7 +61,7 @@ export function MarkGrid({ students, cols, values, absent, onChange, onAbsent, e
                         aria-label={`${s.name}, ${c.label}, out of ${c.max}`} aria-invalid={err ? true : undefined} title={err ?? undefined}
                         onChange={(e) => onChange(s.id, c.key, e.target.value)} onKeyDown={(e) => move(e, ri, ci)}
                         className={cn(controlBase, 'ml-auto h-8 w-20 px-2 text-right tabular [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none')} />
-                      {err && <span className="mt-0.5 block text-[11px] text-danger-fg">{err}</span>}
+                      {err && <span className="mt-0.5 block text-[0.6875rem] text-danger-fg">{err}</span>}
                     </td>
                   );
                 })}

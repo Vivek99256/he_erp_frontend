@@ -9,6 +9,7 @@ interface UIState {
   academicYear: string;
   termId: string;
   density: 'comfortable' | 'compact';
+  theme: 'light' | 'dark';
   /** In-app switch for motion. Off by default: the OS flag is often on by accident (e.g. Windows with window animations off). */
   reduceMotion: boolean;
   /** Group admin is looking at the whole group (true) or has switched into one branch (false). */
@@ -32,6 +33,7 @@ interface UIState {
   setTermId: (id: string) => void;
   setDensity: (d: 'comfortable' | 'compact') => void;
   setReduceMotion: (v: boolean) => void;
+  toggleTheme: () => void;
   setGroupView: (v: boolean) => void;
   setPalette: (o: boolean) => void;
   setNavOpen: (o: boolean) => void;
@@ -49,13 +51,14 @@ interface UIState {
 export const useUIStore = create<UIState>()(
   persist(
     (set) => ({
-      role: 'super_admin', institutionId: 'inst-1', academicYear: '2026-27', termId: '2', density: 'comfortable', reduceMotion: false, groupView: true, paletteOpen: false, navOpen: false, menuOpen1: null, sideL2: null, toolStripOpen: false, rightL2: null, rightOpen: false, lastRoute: {},
+      role: 'super_admin', institutionId: 'inst-1', academicYear: '2026-27', termId: '2', density: 'comfortable', theme: 'light', reduceMotion: false, groupView: true, paletteOpen: false, navOpen: false, menuOpen1: null, sideL2: null, toolStripOpen: false, rightL2: null, rightOpen: false, lastRoute: {},
       setRole: (role) => set({ role }),
       setInstitution: (institutionId) => set({ institutionId }),
       setAcademicYear: (academicYear) => set({ academicYear }),
       setTermId: (termId) => set({ termId }),
       setDensity: (density) => set({ density }),
       setReduceMotion: (reduceMotion) => set({ reduceMotion }),
+      toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
       setGroupView: (groupView) => set({ groupView }),
       setPalette: (paletteOpen) => set({ paletteOpen }),
       setNavOpen: (navOpen) => set((s) => ({ navOpen, menuOpen1: navOpen ? s.menuOpen1 : null, sideL2: navOpen ? s.sideL2 : null })),
@@ -69,6 +72,6 @@ export const useUIStore = create<UIState>()(
       setRightOpen: (rightOpen) => set({ rightOpen }),
       rememberRoute: (module, href) => set((s) => ({ lastRoute: { ...s.lastRoute, [module]: href } })),
     }),
-    { name: 'erp-ui', partialize: (s) => ({ role: s.role, institutionId: s.institutionId, academicYear: s.academicYear, termId: s.termId, density: s.density, reduceMotion: s.reduceMotion, groupView: s.groupView, lastRoute: s.lastRoute }) },
+    { name: 'erp-ui', partialize: (s) => ({ role: s.role, institutionId: s.institutionId, academicYear: s.academicYear, termId: s.termId, density: s.density, theme: s.theme, reduceMotion: s.reduceMotion, groupView: s.groupView, lastRoute: s.lastRoute }) },
   ),
 );

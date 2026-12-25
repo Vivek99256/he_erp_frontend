@@ -29,4 +29,4 @@ export function Field({ label, required, helper, error, disabled, className, chi
 }
 
 export const controlBase =
-  'w-full rounded-control border border-border bg-surface px-3 text-sm text-foreground transition-colors duration-btn placeholder:text-text-muted hover:border-sky focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:bg-background disabled:text-text-secondary aria-[invalid=true]:border-danger aria-[invalid=true]:focus-visible:ring-danger/30 h-10 group-data-[density=compact]/form:h-8 group-data-[density=compact]/form:text-[13px]';
+  'w-full rounded-control border border-border bg-surface px-3 text-sm text-foreground transition-colors duration-btn placeholder:text-text-muted hover:border-sky focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-0 disabled:cursor-not-allowed disabled:bg-background disabled:text-text-secondary aria-[invalid=true]:border-danger aria-[invalid=true]:focus-visible:ring-danger/30 h-10 group-data-[density=compact]/form:h-8 group-data-[density=compact]/form:text-[0.8125rem]';

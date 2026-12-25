@@ -8,12 +8,14 @@ import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { AcademicScopeSelects } from '@/components/filters/academic-scope-selects';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SuccessState } from '@/components/ui/states';
 import { MOCK_NOTICE } from '@/lib/mock/gen';
 import { useSession } from '@/hooks/use-session';
 import { toast } from '@/stores/toast-store';
 import { createStudent } from '@/services/students';
+import { useLabels } from '@/hooks/use-labels';
 import { divisionsForStandard, useAcademicLookups } from './live-hooks';
 import { AddStudentWizard } from './add-student-wizard';
 import type { CustomProps } from '@/features/engine/types';
@@ -34,10 +36,12 @@ export function AddStudentScreen({ label }: CustomProps) {
 }
 
 function LiveAddStudent() {
+  const L = useLabels('add_student.index'); // words renamed in Language setting
   const router = useRouter();
   const { data: lookups, isLoading } = useAcademicLookups();
   const [saving, setSaving] = React.useState(false);
   const [createdId, setCreatedId] = React.useState<number | null>(null);
+  const [section, setSection] = React.useState(''); // only narrows the semester list
   const [form, setForm] = React.useState({
     enrollment_no: '',
     first_name: '',
@@ -85,7 +89,7 @@ function LiveAddStudent() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.standard_id || !form.division_id) {
-      toast.error('Select standard and division');
+      toast.error('Select semester and division');
       return;
     }
     setSaving(true);
@@ -152,9 +156,9 @@ function LiveAddStudent() {
               {(a) => <Select {...a} value={form.gender} onValueChange={(v) => setForm((f) => ({ ...f, gender: v }))} options={[{ value: 'M', label: 'Male' }, { value: 'F', label: 'Female' }, { value: 'O', label: 'Other' }]} />}
             </Field>
             <Field label="Date of birth">{(a) => <Input {...a} type="date" value={form.dob} onChange={(e) => setForm((f) => ({ ...f, dob: e.target.value }))} />}</Field>
-            <Field label="Mobile number" required>{(a) => <Input {...a} required value={form.mobile} onChange={(e) => setForm((f) => ({ ...f, mobile: e.target.value }))} placeholder="10-digit number" />}</Field>
+            <Field label={L('mobile', 'Mobile number')} required>{(a) => <Input {...a} required value={form.mobile} onChange={(e) => setForm((f) => ({ ...f, mobile: e.target.value }))} placeholder="10-digit number" />}</Field>
             <Field label="Email">{(a) => <Input {...a} type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder="name@example.com" />}</Field>
-            <Field label="Father name">{(a) => <Input {...a} value={form.father_name} onChange={(e) => setForm((f) => ({ ...f, father_name: e.target.value }))} />}</Field>
+            <Field label={L('fathername', 'Father name')}>{(a) => <Input {...a} value={form.father_name} onChange={(e) => setForm((f) => ({ ...f, father_name: e.target.value }))} />}</Field>
             <Field label="Mother name">{(a) => <Input {...a} value={form.mother_name} onChange={(e) => setForm((f) => ({ ...f, mother_name: e.target.value }))} />}</Field>
             <Field label="Mother mobile">{(a) => <Input {...a} value={form.mother_mobile} onChange={(e) => setForm((f) => ({ ...f, mother_mobile: e.target.value }))} />}</Field>
           </div>
@@ -163,17 +167,19 @@ function LiveAddStudent() {
         <div className="border-t border-border pt-5">
           <h2 className="text-card-title text-navy">Academic placement</h2>
           <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Field label="Standard" required>
-              {(a) => <Select {...a} value={form.standard_id} onValueChange={(v) => setForm((f) => ({ ...f, standard_id: v }))} options={(lookups?.standards ?? []).map((s) => ({ value: String(s.id), label: s.name }))} />}
-            </Field>
-            <Field label="Division" required>
-              {(a) => <Select {...a} value={form.division_id} onValueChange={(v) => setForm((f) => ({ ...f, division_id: v }))} options={divOpts.map((d) => ({ value: String(d.id), label: d.name }))} />}
-            </Field>
+            <AcademicScopeSelects
+              lookups={lookups}
+              requireSemesterOption
+              required={{ standard: true, division: true }}
+              allLabels={{ grade: 'All sections', division: 'Choose a division' }}
+              value={{ gradeId: section, standardId: form.standard_id, divisionId: form.division_id }}
+              onChange={(next) => { setSection(next.gradeId); setForm((f) => ({ ...f, standard_id: next.standardId, division_id: next.divisionId })); }}
+            />
             <Field label="Roll no">{(a) => <Input {...a} type="number" min={1} value={form.roll_no} onChange={(e) => setForm((f) => ({ ...f, roll_no: e.target.value }))} />}</Field>
             <Field label="Admission quota">
               {(a) => <Select {...a} value={form.student_quota || '__none'} onValueChange={(v) => setForm((f) => ({ ...f, student_quota: v === '__none' ? '' : v }))} options={[{ value: '__none', label: 'None' }, ...(lookups?.quotas ?? []).map((q) => ({ value: String(q.id), label: q.title }))]} />}
             </Field>
-            <Field label="House">
+            <Field label={L('house', 'House')}>
               {(a) => <Select {...a} value={form.house_id || '__none'} onValueChange={(v) => setForm((f) => ({ ...f, house_id: v === '__none' ? '' : v }))} options={[{ value: '__none', label: 'None' }, ...(lookups?.houses ?? []).map((h) => ({ value: String(h.id), label: h.house_name }))]} />}
             </Field>
             <Field label="Admission date">{(a) => <Input {...a} type="date" value={form.admission_date} onChange={(e) => setForm((f) => ({ ...f, admission_date: e.target.value }))} />}</Field>

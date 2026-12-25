@@ -12,9 +12,9 @@ export type NavVariant = 'l1' | 'l2' | 'l3';
 export interface NavEntry extends MenuItem { navHref?: string }
 
 const itemClass: Record<NavVariant, (a: boolean) => string> = {
-  l1: (a) => cn('relative flex h-10 items-center gap-2 rounded-control px-3 text-nav transition-colors duration-nav hover:bg-primary-soft/70', a ? 'text-primary after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full after:bg-primary' : 'text-text-secondary hover:text-primary'),
+  l1: (a) => cn('relative flex h-10 items-center gap-2 rounded-control px-3 text-nav transition-colors duration-nav hover:bg-primary-soft/70', a ? 'text-primary after:absolute after:inset-x-3 after:bottom-0 after:h-[0.1875rem] after:rounded-t-full after:bg-primary' : 'text-text-secondary hover:text-primary'),
   l2: (a) => cn('flex h-8 items-center gap-1.5 rounded-control border px-3 text-nav transition-colors duration-nav', a ? 'border-primary/15 bg-primary-soft text-primary' : 'border-transparent text-text-secondary hover:bg-primary-soft/60 hover:text-primary'),
-  l3: (a) => cn('flex h-7 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition-colors duration-nav', a ? 'border-primary bg-primary text-primary-foreground shadow-card' : 'border-border bg-surface text-text-secondary hover:border-sky hover:text-primary'),
+  l3: (a) => cn('flex h-7 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem] font-semibold transition-colors duration-nav', a ? 'border-primary bg-primary text-primary-foreground shadow-card' : 'border-border bg-surface text-text-secondary hover:border-sky hover:text-primary'),
 };
 
 /**

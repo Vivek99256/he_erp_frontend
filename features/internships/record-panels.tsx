@@ -5,6 +5,7 @@ import { Award, CheckCircle2, Lock, Plus, Save, Send } from 'lucide-react';
 import { LogbookTimeline } from '@/components/internships/logbook-timeline';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Alert } from '@/components/ui/alert';
 import { Card } from '@/components/ui/card';
 import { Checkbox, OptionLabel } from '@/components/ui/checkbox';
 import { Field } from '@/components/ui/field';
@@ -12,6 +13,7 @@ import { Input, Textarea } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLive } from '@/hooks/use-live';
+import { LiveError } from '@/lib/api/live';
 import { toast } from '@/stores/toast-store';
 import {
   addLogbookEntry,
@@ -31,7 +33,7 @@ export function LogbookPanel({ record }: { record: InternshipRecordRow }) {
   const { ready } = useLive();
   const [saving, setSaving] = React.useState(false);
   const [form, setForm] = React.useState({
-    entry_date: new Date().toISOString().slice(0, 10),
+    entry_date: new Date().toLocaleDateString('en-CA'),
     week_number: 1,
     hours_spent: 40,
     skills_applied: '',
@@ -140,7 +142,7 @@ export function LogbookPanel({ record }: { record: InternshipRecordRow }) {
         </Card>
       )}
 
-      <LogbookTimeline entries={data?.entries ?? []} canReview={!record.is_locked} onReview={review} busy={saving} />
+      <LogbookTimeline entries={data?.entries ?? []} canReview={!record.is_locked && !!data?.can_review} onReview={review} busy={saving} />
     </div>
   );
 }
@@ -327,7 +329,7 @@ export function VivaPanel({ record }: { record: InternshipRecordRow }) {
     report_title: '',
     report_file_name: '',
     checklist_passed: false,
-    similarity_score: 0,
+    similarity_score: '',
     originality_notes: '',
     viva_date: '',
     panel_members: '',
@@ -342,7 +344,7 @@ export function VivaPanel({ record }: { record: InternshipRecordRow }) {
       report_title: v.report_title ?? '',
       report_file_name: v.report_file_name ?? '',
       checklist_passed: v.checklist_passed,
-      similarity_score: v.similarity_score ?? 0,
+      similarity_score: v.similarity_score !== null ? String(v.similarity_score) : '',
       originality_notes: v.originality_notes ?? '',
       viva_date: v.viva_date ? v.viva_date.slice(0, 16) : '',
       panel_members: v.panel_members ?? '',
@@ -364,14 +366,20 @@ export function VivaPanel({ record }: { record: InternshipRecordRow }) {
 
   if (q.isLoading) return <Skeleton className="h-56 w-full rounded-card" />;
 
+  const staff = !!q.data?.can_manage;
+
   const submit = async (submitReport: boolean) => {
     setSaving(true);
     try {
-      const res = await saveViva(record.id, {
-        ...form,
-        viva_marks: form.viva_marks !== '' ? Number(form.viva_marks) : null,
-        submit_report: submitReport,
-      });
+      // the server refuses the whole request if a student sends any staff-only field
+      const res = await saveViva(record.id, staff
+        ? {
+            ...form,
+            similarity_score: form.similarity_score !== '' ? Number(form.similarity_score) : null,
+            viva_marks: form.viva_marks !== '' ? Number(form.viva_marks) : null,
+            submit_report: submitReport,
+          }
+        : { report_title: form.report_title, report_file_name: form.report_file_name, submit_report: submitReport });
       toast.success('Report & Viva saved', res.message);
       q.refetch();
     } catch (err) {
@@ -396,17 +404,17 @@ export function VivaPanel({ record }: { record: InternshipRecordRow }) {
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Similarity %">
-            {(a) => <Input {...a} type="number" min={0} max={100} value={form.similarity_score} onChange={(e) => setForm({ ...form, similarity_score: Number(e.target.value) || 0 })} />}
+            {(a) => <Input {...a} type="number" min={0} max={100} disabled={!staff} value={form.similarity_score} onChange={(e) => setForm({ ...form, similarity_score: e.target.value })} />}
           </Field>
           <div className="flex items-end pb-2">
             <div className="flex items-center gap-2">
-              <Checkbox id="rep-chk" checked={form.checklist_passed} onCheckedChange={(v) => setForm({ ...form, checklist_passed: v === true })} />
+              <Checkbox id="rep-chk" disabled={!staff} checked={form.checklist_passed} onCheckedChange={(v) => setForm({ ...form, checklist_passed: v === true })} />
               <OptionLabel id="rep-chk">Format checklist OK</OptionLabel>
             </div>
           </div>
         </div>
         <Field label="Originality / plagiarism notes">
-          {(a) => <Textarea {...a} rows={2} value={form.originality_notes} onChange={(e) => setForm({ ...form, originality_notes: e.target.value })} />}
+          {(a) => <Textarea {...a} rows={2} disabled={!staff} value={form.originality_notes} onChange={(e) => setForm({ ...form, originality_notes: e.target.value })} />}
         </Field>
         {!record.is_locked && (
           <Button size="sm" onClick={() => submit(true)} loading={saving}>Submit report</Button>
@@ -421,18 +429,18 @@ export function VivaPanel({ record }: { record: InternshipRecordRow }) {
           </Badge>
         </div>
         <Field label="Viva date & time">
-          {(a) => <Input {...a} type="datetime-local" value={form.viva_date} onChange={(e) => setForm({ ...form, viva_date: e.target.value })} />}
+          {(a) => <Input {...a} type="datetime-local" disabled={!staff} value={form.viva_date} onChange={(e) => setForm({ ...form, viva_date: e.target.value })} />}
         </Field>
         <Field label="Panel members">
-          {(a) => <Input {...a} value={form.panel_members} onChange={(e) => setForm({ ...form, panel_members: e.target.value })} placeholder="Prof. A, External Examiner B" />}
+          {(a) => <Input {...a} disabled={!staff} value={form.panel_members} onChange={(e) => setForm({ ...form, panel_members: e.target.value })} placeholder="Prof. A, External Examiner B" />}
         </Field>
         <Field label="Viva marks (out of 100)">
-          {(a) => <Input {...a} type="number" min={0} max={100} value={form.viva_marks} onChange={(e) => setForm({ ...form, viva_marks: e.target.value })} />}
+          {(a) => <Input {...a} type="number" min={0} max={100} disabled={!staff} value={form.viva_marks} onChange={(e) => setForm({ ...form, viva_marks: e.target.value })} />}
         </Field>
         <Field label="Panel remarks">
-          {(a) => <Textarea {...a} rows={2} value={form.viva_remarks} onChange={(e) => setForm({ ...form, viva_remarks: e.target.value })} />}
+          {(a) => <Textarea {...a} rows={2} disabled={!staff} value={form.viva_remarks} onChange={(e) => setForm({ ...form, viva_remarks: e.target.value })} />}
         </Field>
-        {!record.is_locked && (
+        {!record.is_locked && staff && (
           <Button size="sm" variant="outline" onClick={() => submit(false)} loading={saving}>Save viva schedule / marks</Button>
         )}
       </Card>
@@ -443,22 +451,20 @@ export function VivaPanel({ record }: { record: InternshipRecordRow }) {
 /** INS-076 Completion & Credit panel (mapped from active policy's credit_bearing & credits_awarded rules). */
 export function CompletionPanel({ record, onCompleted }: { record: InternshipRecordRow; onCompleted?: () => void }) {
   const qc = useQueryClient();
-  const [certRef, setCertRef] = React.useState(record.certificate_ref ?? `CERT-INT-${record.id}`);
-  const [grade, setGrade] = React.useState(record.grade_awarded ?? '');
   const [saving, setSaving] = React.useState(false);
+  const [blocking, setBlocking] = React.useState<string[]>([]);
 
   const finalize = async () => {
     setSaving(true);
     try {
-      const res = await completeInternship(record.id, {
-        certificate_ref: certRef,
-        grade_awarded: grade || undefined,
-      });
-      toast.success('Internship completed', res.message);
+      setBlocking([]);
+      const res = await completeInternship(record.id);
+      toast.success(res.data.passed ? 'Internship completed' : 'Internship closed', res.message);
       qc.invalidateQueries({ queryKey: ['live', 'internships'] });
       onCompleted?.();
     } catch (err) {
-      toast.error('Failed to complete internship', (err as Error).message);
+      if (err instanceof LiveError && err.blocking?.length) setBlocking(err.blocking);
+      toast.error('Cannot complete yet', (err as Error).message);
     } finally {
       setSaving(false);
     }
@@ -490,27 +496,29 @@ export function CompletionPanel({ record, onCompleted }: { record: InternshipRec
           </div>
           <div className="rounded-card border border-border bg-background/60 p-3">
             <p className="text-support text-text-secondary">Completion certificate ref</p>
-            <p className="mt-1 font-mono text-sm font-semibold text-foreground">{record.certificate_ref ?? certRef}</p>
+            <p className="mt-1 font-mono text-sm font-semibold text-foreground">{record.certificate_ref ?? 'Issued on completion'}</p>
           </div>
           {record.policy.credit_bearing && (
             <div className="rounded-card border border-border bg-background/60 p-3">
               <p className="text-support text-text-secondary">Credits & Grade</p>
               <p className="mt-1 font-display text-xl font-bold tabular text-primary">
-                {record.credits_awarded ?? record.policy.policy_credits} cr {record.grade_awarded ? `(${record.grade_awarded})` : ''}
+                {record.is_locked ? `${record.credits_awarded ?? 0} cr` : `${record.policy.policy_credits} cr on completion`} {record.grade_awarded ? `(${record.grade_awarded})` : ''}
               </p>
             </div>
           )}
         </div>
 
         {!record.is_locked && (
-          <div className="mt-4 grid grid-cols-1 items-end gap-3 border-t border-border pt-4 sm:grid-cols-3">
-            <Field label="Certificate reference">
-              {(a) => <Input {...a} value={certRef} onChange={(e) => setCertRef(e.target.value)} />}
-            </Field>
-            {record.policy.credit_bearing && (
-              <Field label="Grade override (auto if blank)">
-                {(a) => <Input {...a} value={grade} onChange={(e) => setGrade(e.target.value)} placeholder="e.g. O, A+, A" />}
-              </Field>
+          <div className="mt-4 space-y-3 border-t border-border pt-4">
+            <p className="text-support text-text-secondary">
+              The score comes from the submitted final evaluation, the grade from the score and the credits from the policy. Completion needs the final rubric, approved logbook, verified documents and, where required, the viva.
+            </p>
+            {blocking.length > 0 && (
+              <Alert variant="warning" title="Not ready to complete">
+                <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                  {blocking.map((b) => <li key={b}>{b}</li>)}
+                </ul>
+              </Alert>
             )}
             <Button onClick={finalize} loading={saving}>
               <Award className="size-4" />

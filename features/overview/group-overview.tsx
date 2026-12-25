@@ -29,8 +29,11 @@ async function fetchOverview(year: string, institutes: { id: string; name: strin
 export function GroupOverview({ label }: CustomProps) {
   const { data: session } = useSession(); const year = useUIStore((s) => s.academicYear); const setInstitution = useUIStore((s) => s.setInstitution); const setGroupView = useUIStore((s) => s.setGroupView);
   const institutes = session?.institutions ?? [];
-  const q = useQuery({ queryKey: ['group-overview', year, institutes.map((i) => i.id).join()], queryFn: () => fetchOverview(year, institutes), enabled: institutes.length > 0 });
+  const demo = !!session && !session.live;
+  const q = useQuery({ queryKey: ['group-overview', year, institutes.map((i) => i.id).join()], queryFn: () => fetchOverview(year, institutes), enabled: demo && institutes.length > 0 });
   const d = q.data;
+  // every figure below is generated; there is no group overview endpoint yet
+  if (session?.live) return <><PageHeader title={label} /><Alert variant="info" title="Not available yet">The group overview is not connected to the ERP yet. Choose an institute, or "All institutes", and open the dashboard to see live figures.</Alert></>;
   return (
     <>
       <PageHeader title={label} description={`${session?.group?.name ?? 'Group'}: every institute in one view for AY ${year}.`} />
@@ -50,7 +53,7 @@ export function GroupOverview({ label }: CustomProps) {
           <Card className="overflow-hidden">
             <div className="border-b border-border px-5 py-3"><h2 className="text-card-title text-navy">Institutes</h2></div>
             {!d ? <div className="space-y-2 p-5"><Skeleton className="h-8 w-full" /><Skeleton className="h-8 w-full" /></div> : (
-              <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-sm"><thead><tr className="border-b border-border bg-background/80 text-left text-support font-semibold uppercase tracking-wide text-text-secondary">{['Institute', 'Term', 'Students', 'Fees collected', 'Attendance', ''].map((h) => <th key={h} scope="col" className="px-4 py-2.5">{h}</th>)}</tr></thead>
+              <div className="overflow-x-auto"><table className="w-full min-w-[45rem] text-sm"><thead><tr className="border-b border-border bg-background/80 text-left text-support font-semibold uppercase tracking-wide text-text-secondary">{['Institute', 'Term', 'Students', 'Fees collected', 'Attendance', ''].map((h) => <th key={h} scope="col" className="px-4 py-2.5">{h}</th>)}</tr></thead>
                 <tbody>{d.rows.map((r) => (
                   <tr key={r.id} className="border-b border-border last:border-0 hover:bg-primary-soft/40">
                     <td className="px-4 py-3"><p className="font-medium">{r.name}</p><p className="text-support text-subtle">{r.short}</p></td>

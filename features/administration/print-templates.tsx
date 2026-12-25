@@ -98,7 +98,7 @@ function Sheet({ kind }: { kind: Kind }) {
     );
   }
   return (
-    <div className="mx-auto w-[240px] overflow-hidden rounded-card border border-border bg-surface shadow-card">
+    <div className="mx-auto w-[15rem] overflow-hidden rounded-card border border-border bg-surface shadow-card">
       <div className="bg-primary px-3 py-2 text-center text-primary-foreground"><p className="text-sm font-bold">{INSTITUTE}</p><p className="text-support opacity-90">Student identity card</p></div>
       <div className="flex flex-col items-center gap-2 px-4 py-4"><Avatar name="Aarav Sharma" size="lg" className="size-20 text-lg" /><p className="font-semibold text-navy">Aarav Sharma</p><p className="text-support text-text-secondary">B.Tech CSE, Semester 3</p>
         <dl className="w-full space-y-1 border-t border-border pt-2 text-support"><div className="flex justify-between"><dt className="text-text-secondary">Enrolment</dt><dd className="tabular font-medium">EIT269001</dd></div><div className="flex justify-between"><dt className="text-text-secondary">Blood group</dt><dd className="font-medium">B+</dd></div><div className="flex justify-between"><dt className="text-text-secondary">Valid till</dt><dd className="tabular font-medium">{fmtDate('2027-05-31')}</dd></div></dl>

@@ -57,7 +57,7 @@ export function ExamCalendar({ label }: CustomProps) {
           <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
             <div className="flex items-center gap-1">
               <Button variant="outline" size="icon-sm" aria-label="Previous month" onClick={() => step(-1)}><ChevronLeft /></Button>
-              <h2 className="min-w-[150px] text-center text-card-title text-navy" aria-live="polite">{monthLabel}</h2>
+              <h2 className="min-w-[9.375rem] text-center text-card-title text-navy" aria-live="polite">{monthLabel}</h2>
               <Button variant="outline" size="icon-sm" aria-label="Next month" onClick={() => step(1)}><ChevronRight /></Button>
             </div>
             <div className="w-56"><Field label="Program">{(a) => <Select {...a} value={program} onValueChange={(v) => { setProgram(v); setPicked(null); }} options={[{ value: '__all', label: 'All programs' }, ...PROGRAM_OPTIONS.slice(0, 4).map((p) => ({ value: p, label: p }))]} />}</Field></div>
@@ -65,15 +65,15 @@ export function ExamCalendar({ label }: CustomProps) {
           <div className="grid grid-cols-7 gap-px overflow-hidden rounded-control border border-border bg-border text-center">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d} className="bg-background py-1.5 text-support font-medium text-text-secondary">{d}</div>)}
             {cells.map((d, i) => {
-              if (d === null) return <div key={i} className="min-h-[64px] bg-background sm:min-h-[84px]" />;
+              if (d === null) return <div key={i} className="min-h-[4rem] bg-background sm:min-h-[5.25rem]" />;
               const key = iso(cursor.y, cursor.m, d); const ev = shown.filter((e) => e.date === key);
               return (
                 <button key={i} type="button" onClick={() => setPicked(picked === key ? null : key)} aria-pressed={picked === key} aria-label={`${fmtDate(key)}, ${ev.length} exams`}
-                  className={cn('flex min-h-[64px] flex-col items-start gap-0.5 bg-surface p-1 text-left transition-colors hover:bg-primary-soft/60 sm:min-h-[84px] sm:p-1.5', picked === key && 'bg-primary-soft')}>
+                  className={cn('flex min-h-[4rem] flex-col items-start gap-0.5 bg-surface p-1 text-left transition-colors hover:bg-primary-soft/60 sm:min-h-[5.25rem] sm:p-1.5', picked === key && 'bg-primary-soft')}>
                   <span className="tabular text-support font-medium text-navy">{d}</span>
-                  {ev.slice(0, 2).map((e, k) => <span key={k} className={cn('hidden w-full truncate rounded-[4px] px-1 text-[11px] sm:block', TYPE_STYLE[e.type])}>{e.course}</span>)}
-                  {ev.length > 0 && <span className="text-[11px] text-text-secondary sm:hidden">{ev.length} exam{ev.length > 1 ? 's' : ''}</span>}
-                  {ev.length > 2 && <span className="hidden text-[11px] text-text-secondary sm:block">+{ev.length - 2} more</span>}
+                  {ev.slice(0, 2).map((e, k) => <span key={k} className={cn('hidden w-full truncate rounded-[4px] px-1 text-[0.6875rem] sm:block', TYPE_STYLE[e.type])}>{e.course}</span>)}
+                  {ev.length > 0 && <span className="text-[0.6875rem] text-text-secondary sm:hidden">{ev.length} exam{ev.length > 1 ? 's' : ''}</span>}
+                  {ev.length > 2 && <span className="hidden text-[0.6875rem] text-text-secondary sm:block">+{ev.length - 2} more</span>}
                 </button>
               );
             })}
@@ -83,7 +83,7 @@ export function ExamCalendar({ label }: CustomProps) {
         <Card className="p-4">
           <div className="mb-2 flex items-center justify-between"><h2 className="text-card-title text-navy">{picked ? fmtDate(picked) : 'This month'}</h2><Badge variant="neutral">{listed.length} papers</Badge></div>
           {listed.length === 0 ? <p className="py-8 text-center text-sm text-text-secondary">No exams scheduled.</p> : (
-            <ul className="max-h-[520px] space-y-2 overflow-y-auto pr-1">
+            <ul className="max-h-[32.5rem] space-y-2 overflow-y-auto pr-1">
               {listed.map((e, i) => (
                 <li key={i} className="rounded-control border border-border p-3">
                   <div className="flex items-start justify-between gap-2"><p className="text-sm font-medium">{e.course}</p><span className={cn('shrink-0 rounded-full px-2 py-0.5 text-support', TYPE_STYLE[e.type])}>{e.type}</span></div>

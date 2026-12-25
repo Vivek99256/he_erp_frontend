@@ -62,7 +62,7 @@ export function MarksheetPreview({ label }: CustomProps) {
           <div><dt className="text-support text-text-secondary">Seat no</dt><dd className="tabular font-medium">26{sem}A{s.roll}</dd></div>
         </dl>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[560px] border-collapse text-sm">
+          <table className="w-full min-w-[35rem] border-collapse text-sm">
             <thead>
               <tr className="border-y border-border bg-background text-support text-text-secondary">
                 <th scope="col" className="px-2 py-2 text-left font-medium">Course</th><th scope="col" className="px-2 py-2 text-right font-medium">Credits</th>

@@ -4,6 +4,9 @@
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
+  /* Same look at 100% and at a small browser zoom (110%, 125%): below ~1534px of CSS width the rem scale shrinks with the width,
+     so zooming in does not re-flow the page into a bigger, different-looking layout. Never larger than 16px; floor 13px. */
+  @media (min-width: 1024px) { html { font-size: clamp(13px, calc(100vw / 1534 * 16), 16px); } }
   body { @apply bg-background text-foreground font-sans antialiased text-[14px] leading-6; overflow-x: hidden; }
   h1, h2, h3, h4 { @apply text-navy font-display; }
   :focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-surface; }
@@ -35,6 +38,13 @@
 
 /* Driven by the in-app "Reduce motion" switch (data-motion on <html>), not the OS flag. */
 [data-motion='reduced'] *, [data-motion='reduced'] *::before, [data-motion='reduced'] *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+
+/* Dark theme: navy is the heading colour there (light), so navy used as a background gets its own dark grey. */
+@media screen {
+  [data-theme='dark'] .bg-navy:not(.theme-paper, .theme-paper *) { background-color: rgb(38 38 38); }
+  [data-theme='dark'] .bg-navy\/40 { background-color: rgb(0 0 0 / 0.65); }
+  [data-theme='dark'] .skeleton::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.07), transparent); }
+}
 
 @media print {
   header, nav, footer, .no-print { display: none !important; }

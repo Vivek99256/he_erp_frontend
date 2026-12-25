@@ -42,7 +42,7 @@ export function MasterSetupMenu() {
               const Icon = iconFor(rightGroupIcon(g)); const active = cur.id === g.id;
               return (
                 <button key={g.id} role="tab" aria-selected={active} type="button" onClick={() => setPick(g.id)}
-                  className={cn('flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-[13px] font-medium transition-colors duration-nav', active ? 'bg-primary-soft text-primary' : 'text-text-secondary hover:bg-primary-soft/60 hover:text-primary')}>
+                  className={cn('flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-left text-[0.8125rem] font-medium transition-colors duration-nav', active ? 'bg-primary-soft text-primary' : 'text-text-secondary hover:bg-primary-soft/60 hover:text-primary')}>
                   <Icon className="size-4 shrink-0" aria-hidden /><span className="min-w-0 flex-1 leading-snug">{g.name}</span>
                 </button>
               );
@@ -51,7 +51,7 @@ export function MasterSetupMenu() {
           <ul key={cur.id} role="tabpanel" aria-label={cur.name} className="grid flex-1 content-start gap-x-2 overflow-y-auto p-2 sm:grid-cols-2">
             {cur.children.map((c, idx) => (
               <li key={`${c.id}-${idx}`}>
-                <Link href={`/m/${c.id}`} aria-current={here(c.id) ? 'page' : undefined} className={cn('flex items-center gap-1.5 rounded-control px-2.5 py-2 text-[13px] hover:bg-primary-soft/60 hover:text-primary', here(c.id) ? 'bg-primary-soft font-semibold text-primary' : 'text-text-primary')}>
+                <Link href={`/m/${c.id}`} aria-current={here(c.id) ? 'page' : undefined} className={cn('flex items-center gap-1.5 rounded-control px-2.5 py-2 text-[0.8125rem] hover:bg-primary-soft/60 hover:text-primary', here(c.id) ? 'bg-primary-soft font-semibold text-primary' : 'text-text-primary')}>
                   <ChevronRight className="size-3.5 shrink-0 text-subtle" aria-hidden /><span className="leading-snug">{c.name}</span>
                 </Link>
               </li>

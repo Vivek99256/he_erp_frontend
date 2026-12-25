@@ -29,7 +29,7 @@ export function Calendar({ selected, rangeStart, rangeEnd, onSelect, markers = [
     if (e.key in m) { e.preventDefault(); move(m[e.key]); }
   };
   return (
-    <div className={cn('w-[280px]', className)}>
+    <div className={cn('w-[17.5rem]', className)}>
       <div className="mb-2 flex items-center justify-between">
         <button type="button" aria-label="Previous month" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))} className="flex size-8 items-center justify-center rounded-control hover:bg-primary-soft"><ChevronLeft className="size-4" /></button>
         <div className="text-sm font-semibold text-navy" aria-live="polite">{view.toLocaleString('en', { month: 'long', year: 'numeric' })}</div>

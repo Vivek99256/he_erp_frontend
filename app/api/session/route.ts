@@ -25,7 +25,8 @@ async function liveSession(): Promise<Response> {
   const body: Session = {
     live: true,
     user: { id: String(d.user.id), name: d.user.name, email: d.user.email, role, roleLabel: d.user.profile ?? roleLabels[role] },
-    permissions: isGroupAdmin ? Array.from(new Set([...mockRolePermissions[role], 'group:view'])) : mockRolePermissions[role],
+    // The profile-name permission table is for the demo only. Live: what a user may see comes from menus and API answers.
+    permissions: [],
     institutions: d.institutes.map((i: { id: number; name: string; short?: string }) => ({ id: String(i.id), name: i.name, short: i.short ?? '' })),
     academicYears: d.years.map(toYearLabel),
     defaultYear: toYearLabel(d.syear),

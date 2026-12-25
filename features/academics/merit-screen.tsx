@@ -70,8 +70,8 @@ export function MeritList({ label }: CustomProps) {
           <p className="text-sm font-medium">Merit score = 40% Class 12 percentage + 60% entrance score</p>
           <div className="w-44"><Select value={category} onValueChange={setCategory} aria-label="Filter by category" options={opts(['All', ...CATEGORIES])} /></div>
         </div>
-        <div className="max-h-[560px] overflow-auto">
-          <table className="w-full min-w-[720px] text-sm">
+        <div className="max-h-[35rem] overflow-auto">
+          <table className="w-full min-w-[45rem] text-sm">
             <caption className="sr-only">Merit list</caption>
             <thead className="sticky top-0 z-10"><tr className="border-b border-border bg-background text-left text-support text-text-secondary">
               <th scope="col" className="px-3 py-2.5 font-semibold">Rank</th><th scope="col" className="px-3 py-2.5 font-semibold">Applicant</th><th scope="col" className="px-3 py-2.5 text-right font-semibold">Class 12 %</th><th scope="col" className="px-3 py-2.5 text-right font-semibold">Entrance</th><th scope="col" className="px-3 py-2.5 text-right font-semibold">Merit score</th><th scope="col" className="px-3 py-2.5 font-semibold">Category</th><th scope="col" className="px-3 py-2.5 font-semibold">Category rank</th><th scope="col" className="px-3 py-2.5 font-semibold">Status</th>

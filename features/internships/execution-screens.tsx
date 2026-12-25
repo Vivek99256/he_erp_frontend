@@ -43,7 +43,7 @@ function RecordScopedShell({
   return (
     <div className="space-y-4">
       <Card className="flex flex-wrap items-center justify-between gap-3 p-3.5">
-        <div className="min-w-[260px] flex-1 max-w-md">
+        <div className="min-w-[16.25rem] flex-1 max-w-md">
           <Select
             aria-label="Choose internship record"
             value={String(active.id)}

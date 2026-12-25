@@ -11,8 +11,8 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { StudentSearchField, type PickedStudent } from '@/features/students/student-search-field';
 import { useLive } from '@/hooks/use-live';
-import { liveGet, type LiveList } from '@/lib/api/live';
 import { toast } from '@/stores/toast-store';
 import {
   decideApplications,
@@ -35,18 +35,12 @@ export function InternshipApplicationsScreen(_props: CustomProps) {
   const policyQuery = useQuery({ queryKey: ['live', 'internships', 'policy', institute_id], queryFn: fetchInternshipPolicy, enabled: ready });
   const oppsQuery = useQuery({ queryKey: ['live', 'internships', 'opportunities', institute_id, syear], queryFn: () => fetchOpportunities({ status: 'published' }), enabled: ready });
   const appsQuery = useQuery({ queryKey: ['live', 'internships', 'applications', institute_id, syear], queryFn: fetchApplications, enabled: ready });
-  const studentsQuery = useQuery({
-    queryKey: ['live', 'internships', 'students-pick', institute_id, syear],
-    queryFn: () => liveGet<LiveList<{ id: number; name: string; enrollment_no: string | null }>>('students', { institute_id, syear, per_page: 100 }),
-    enabled: ready && (selfOpen || applyOpen),
-  });
-
   const types = policyQuery.data?.types.filter((t) => t.is_active) ?? [];
   const opps = oppsQuery.data ?? [];
-  const studentOpts = (studentsQuery.data?.data ?? []).map((s) => ({ value: String(s.id), label: `${s.name} (${s.enrollment_no ?? s.id})` }));
+  const [selfStudent, setSelfStudent] = React.useState<PickedStudent | null>(null);
+  const [applyStudent, setApplyStudent] = React.useState<PickedStudent | null>(null);
 
   const [selfForm, setSelfForm] = React.useState({
-    student_id: '',
     type_id: '',
     proposed_company: '',
     proposed_role: '',
@@ -59,14 +53,13 @@ export function InternshipApplicationsScreen(_props: CustomProps) {
   });
 
   const [applyForm, setApplyForm] = React.useState({
-    student_id: '',
     opportunity_id: '',
     cover_note: '',
   });
 
   const submitSelf = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selfForm.student_id || !selfForm.type_id || !selfForm.proposed_company.trim()) {
+    if (!selfStudent || !selfForm.type_id || !selfForm.proposed_company.trim()) {
       toast.warning('Required details', 'Select student, internship type, and company.');
       return;
     }
@@ -74,12 +67,13 @@ export function InternshipApplicationsScreen(_props: CustomProps) {
     try {
       const res = await submitApplication({
         ...selfForm,
-        student_id: Number(selfForm.student_id),
+        student_id: selfStudent.id,
         type_id: Number(selfForm.type_id),
         is_self_arranged: true,
       });
       toast.success('Self-arranged proposal submitted', res.message);
       setSelfOpen(false);
+      setSelfStudent(null);
       qc.invalidateQueries({ queryKey: ['live', 'internships'] });
     } catch (err) {
       toast.error('Submission failed', (err as Error).message);
@@ -91,14 +85,14 @@ export function InternshipApplicationsScreen(_props: CustomProps) {
   const submitOppApp = async (e: React.FormEvent) => {
     e.preventDefault();
     const opp = opps.find((o) => String(o.id) === applyForm.opportunity_id);
-    if (!applyForm.student_id || !opp) {
+    if (!applyStudent || !opp) {
       toast.warning('Select student & opportunity');
       return;
     }
     setSaving(true);
     try {
       const res = await submitApplication({
-        student_id: Number(applyForm.student_id),
+        student_id: applyStudent.id,
         opportunity_id: opp.id,
         type_id: opp.type_id,
         is_self_arranged: false,
@@ -106,6 +100,7 @@ export function InternshipApplicationsScreen(_props: CustomProps) {
       });
       toast.success('Application processed', res.message);
       setApplyOpen(false);
+      setApplyStudent(null);
       qc.invalidateQueries({ queryKey: ['live', 'internships'] });
     } catch (err) {
       toast.error('Application failed', (err as Error).message);
@@ -117,7 +112,11 @@ export function InternshipApplicationsScreen(_props: CustomProps) {
   const decide = async (ids: number[], status: 'shortlisted' | 'allocated' | 'rejected') => {
     try {
       const res = await decideApplications({ application_ids: ids, status });
-      toast.success('Decision saved', res.message);
+      if (res.data.skipped.length > 0) {
+        toast.warning(`${res.data.updated} updated, ${res.data.skipped.length} skipped`, res.data.skipped.slice(0, 3).map((s) => `#${s.id}: ${s.reason}`).join(' | '));
+      } else {
+        toast.success('Decision saved', res.message);
+      }
       qc.invalidateQueries({ queryKey: ['live', 'internships'] });
     } catch (err) {
       toast.error('Decision failed', (err as Error).message);
@@ -214,12 +213,10 @@ export function InternshipApplicationsScreen(_props: CustomProps) {
       />
 
       {/* Apply to Sourced Opportunity Modal */}
-      <Dialog open={applyOpen} onOpenChange={setApplyOpen}>
+      <Dialog open={applyOpen} onOpenChange={(o) => { setApplyOpen(o); if (!o) setApplyStudent(null); }}>
         <DialogContent title="Apply student to opportunity" size="md">
           <form onSubmit={submitOppApp} className="space-y-3">
-            <Field label="Student" required>
-              {(a) => <Select {...a} value={applyForm.student_id} onValueChange={(v) => setApplyForm({ ...applyForm, student_id: v })} options={studentOpts} />}
-            </Field>
+            <StudentSearchField label="Student" path="internships/students" value={applyStudent} onChange={setApplyStudent} />
             <Field label="Opportunity" required>
               {(a) => <Select {...a} value={applyForm.opportunity_id} onValueChange={(v) => setApplyForm({ ...applyForm, opportunity_id: v })} options={opps.map((o) => ({ value: String(o.id), label: `${o.role_title} — ${o.company_name} (${o.type_name})` }))} />}
             </Field>
@@ -235,13 +232,11 @@ export function InternshipApplicationsScreen(_props: CustomProps) {
       </Dialog>
 
       {/* Self-Arranged Proposal Modal */}
-      <Dialog open={selfOpen} onOpenChange={setSelfOpen}>
+      <Dialog open={selfOpen} onOpenChange={(o) => { setSelfOpen(o); if (!o) setSelfStudent(null); }}>
         <DialogContent title="Submit self-arranged internship" description="Routes for coordinator / HOD approval per active policy." size="lg">
           <form onSubmit={submitSelf} className="space-y-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Field label="Student" required>
-                {(a) => <Select {...a} value={selfForm.student_id} onValueChange={(v) => setSelfForm({ ...selfForm, student_id: v })} options={studentOpts} />}
-              </Field>
+              <StudentSearchField label="Student" path="internships/students" value={selfStudent} onChange={setSelfStudent} />
               <Field label="Internship Type" required>
                 {(a) => <Select {...a} value={selfForm.type_id} onValueChange={(v) => setSelfForm({ ...selfForm, type_id: v })} options={types.map((t) => ({ value: String(t.id), label: t.name }))} />}
               </Field>

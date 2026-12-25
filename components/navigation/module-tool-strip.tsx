@@ -98,7 +98,7 @@ export function ModuleToolStrip() {
     >
       <div className="min-h-0 overflow-hidden">
         <div className="border-b border-border bg-surface px-4 py-2 md:px-6">
-          <div className="no-scrollbar mx-auto flex max-w-[2200px] items-center gap-1 overflow-x-auto">
+          <div className="no-scrollbar mx-auto flex max-w-[137.5rem] items-center gap-1 overflow-x-auto">
             <span className="flex shrink-0 items-center gap-2 whitespace-nowrap text-xs font-bold uppercase tracking-widest text-primary">
               <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
               {l2.label}
@@ -137,7 +137,7 @@ export function ModuleToolStrip() {
                     });
                   }}
                   className={cn(
-                    'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-[13px] font-medium transition-colors duration-nav',
+                    'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-[0.8125rem] font-medium transition-colors duration-nav',
                     isActive || isMasterOpen
                       ? 'bg-primary-soft font-semibold text-primary'
                       : 'text-text-secondary hover:bg-background hover:text-navy',
@@ -171,7 +171,7 @@ export function ModuleToolStrip() {
               type="button"
               role="menuitem"
               onClick={() => go(categoryHref(l2.id, 'master-setup'))}
-              className="flex w-full items-center justify-between rounded-control px-3 py-2 text-left text-[13px] font-semibold text-primary transition-colors hover:bg-primary-soft"
+              className="flex w-full items-center justify-between rounded-control px-3 py-2 text-left text-[0.8125rem] font-semibold text-primary transition-colors hover:bg-primary-soft"
             >
               <span>Open Master Setup</span>
               <ChevronRight className="size-3.5" aria-hidden />
@@ -181,7 +181,7 @@ export function ModuleToolStrip() {
               <div className="mt-1.5 space-y-2 border-t border-border pt-2">
                 {masterGroups.map((group) => (
                   <div key={group.id}>
-                    <p className="px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-text-muted">
+                    <p className="px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-wider text-text-muted">
                       {group.name}
                     </p>
                     <div className="space-y-0.5">
@@ -190,9 +190,9 @@ export function ModuleToolStrip() {
                           key={`${child.id}-${idx}`}
                           type="button"
                           role="menuitem"
-                          onClick={() => go(`/m/${child.id}`)}
+                          onClick={() => go(`${categoryHref(l2.id, 'master-setup')}?tab=${child.id}`)}
                           className={cn(
-                            'flex w-full items-center gap-2 rounded-control px-3 py-1.5 text-left text-[13px] font-medium transition-colors',
+                            'flex w-full items-center gap-2 rounded-control px-3 py-1.5 text-left text-[0.8125rem] font-medium transition-colors',
                             pathname === `/m/${child.id}`
                               ? 'bg-primary-soft font-semibold text-primary'
                               : 'text-foreground hover:bg-primary-soft/60 hover:text-primary',

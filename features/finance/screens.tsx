@@ -1,4 +1,4 @@
-import { c, cards, custom, f, form, k, list, report, tabs } from '@/features/engine/dsl';
+import { c, cards, custom, f, form, k, lazyCustom, list, report, tabs } from '@/features/engine/dsl';
 import type { ScreenMap } from '@/features/engine/types';
 import { PROGRAMS } from '@/lib/mock/gen';
 import { BANKS, CASHIERS, FEE_HEADS, receiptNo } from './data';
@@ -25,6 +25,39 @@ export const financeScreens: ScreenMap = {
   // ───────────────────────────── Fees ─────────────────────────────
   'finance.fees.collection': custom(FeeCollectionScreen),
   'finance.fees.receipts': custom(ReceiptsScreen),
+  'finance.fees.liveCollect': lazyCustom(() => import('./fees/collect-screen').then((m) => m.LiveFeesCollectScreen)),
+  'finance.fees.liveOnline': lazyCustom(() => import('./fees/receipts-list-view').then((m) => m.LiveOnlineFeesScreen)),
+  'finance.fees.liveCancel': lazyCustom(() => import('./fees/receipts-list-view').then((m) => m.LiveFeesCancelScreen)),
+  'finance.fees.liveChequeReconciliation': lazyCustom(() => import('./cheque-reconciliation').then((m) => m.ChequeReconciliationScreen)),
+  'finance.fees.liveRefund': lazyCustom(() => import('./fees/refund-screen').then((m) => m.LiveFeesRefundScreen)),
+  'finance.fees.liveOtherCollect': lazyCustom(() => import('./fees/other-fees-view').then((m) => m.LiveOtherFeesCollectScreen)),
+  'finance.fees.liveOtherCancel': lazyCustom(() => import('./fees/other-fees-view').then((m) => m.LiveOtherFeesCancelScreen)),
+  'finance.fees.liveWaiver': lazyCustom(() => import('./fees/waiver-screen').then((m) => m.LiveFeesWaiverScreen)),
+  'finance.fees.liveScholarship': lazyCustom(() => import('./fees/scholarship-screen').then((m) => m.LiveGovtScholarshipScreen)),
+  'finance.fees.liveReportCollection': lazyCustom(() => import('./reports/fees-report-screen').then((m) => (p) => m.LiveFeesReportScreen({ ...p, reportType: 'collection' }))),
+  'finance.fees.liveReportStatus': lazyCustom(() => import('./reports/fees-report-screen').then((m) => (p) => m.LiveFeesReportScreen({ ...p, reportType: 'status' }))),
+  'finance.fees.liveReportDefaulter': lazyCustom(() => import('./reports/fees-report-screen').then((m) => (p) => m.LiveFeesReportScreen({ ...p, reportType: 'defaulter' }))),
+  'finance.fees.liveReportCancel': lazyCustom(() => import('./reports/fees-report-screen').then((m) => (p) => m.LiveFeesReportScreen({ ...p, reportType: 'cancel' }))),
+  'finance.fees.liveReportRefund': lazyCustom(() => import('./reports/fees-report-screen').then((m) => (p) => m.LiveFeesReportScreen({ ...p, reportType: 'refund' }))),
+  'finance.fees.liveReportWaiver': lazyCustom(() => import('./reports/fees-report-screen').then((m) => (p) => m.LiveFeesReportScreen({ ...p, reportType: 'waiver' }))),
+  'finance.fees.liveReportOther': lazyCustom(() => import('./reports/fees-report-screen').then((m) => (p) => m.LiveFeesReportScreen({ ...p, reportType: 'other' }))),
+  'finance.fees.liveReportBreakoff': lazyCustom(() => import('./reports/fees-report-screen').then((m) => (p) => m.LiveFeesReportScreen({ ...p, reportType: 'breakoff' }))),
+  'finance.fees.liveReportChequeCash': lazyCustom(() => import('./reports/fees-report-screen').then((m) => (p) => m.LiveFeesReportScreen({ ...p, reportType: 'cheque_cash' }))),
+  'finance.fees.liveReportHeadwise': lazyCustom(() => import('./reports/fees-report-screen').then((m) => (p) => m.LiveFeesReportScreen({ ...p, reportType: 'headwise' }))),
+  // Fees Master screens
+  'finance.fees.masterConfig': lazyCustom(() => import('./masters/config-master-screen').then((m) => m.LiveFeesConfigMasterScreen)),
+  'finance.fees.masterLate': lazyCustom(() => import('./masters/late-master-screen').then((m) => m.LiveFeesLateMasterScreen)),
+  'finance.fees.masterReceiptBook': lazyCustom(() => import('./masters/receipt-book-master-screen').then((m) => m.LiveFeesReceiptBookMasterScreen)),
+  'finance.fees.masterTitle': lazyCustom(() => import('./masters/fees-title-screen').then((m) => m.LiveFeesTitleScreen)),
+  'finance.fees.masterOtherTitle': lazyCustom(() => import('./masters/other-fees-title-screen').then((m) => m.LiveOtherFeesTitleScreen)),
+  'finance.fees.masterBreakoff': lazyCustom(() => import('./masters/breakoff-screen').then((m) => (p) => m.LiveFeesBreakoffScreen({ ...p, updateMode: false }))),
+  'finance.fees.masterUpdateBreakoff': lazyCustom(() => import('./masters/breakoff-screen').then((m) => (p) => m.LiveFeesBreakoffScreen({ ...p, updateMode: true }))),
+  'finance.fees.masterMapYear': lazyCustom(() => import('./masters/map-year-screen').then((m) => m.LiveMapYearScreen)),
+  'finance.fees.masterMonthHeader': lazyCustom(() => import('./masters/month-header-screen').then((m) => m.LiveFeesMonthHeaderScreen)),
+  'finance.fees.masterOtherFeeMap': lazyCustom(() => import('./masters/other-fee-map-screen').then((m) => m.LiveOtherFeeMapScreen)),
+  'finance.fees.masterBank': lazyCustom(() => import('./masters/bank-master-screen').then((m) => m.LiveBankMasterScreen)),
+  'finance.fees.masterCircular': lazyCustom(() => import('./masters/circular-master-screen').then((m) => m.LiveFeesCircularMasterScreen)),
+  'finance.fees.masterPaymentGateway': lazyCustom(() => import('./masters/payment-gateway-screen').then((m) => m.LivePaymentGatewayScreen)),
 
   'finance.fees.dues': report({
     title: 'Outstanding dues', description: 'Students with fees pending as on 12 Aug 2026, academic year 2026-27.',

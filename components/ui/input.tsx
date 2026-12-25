@@ -58,6 +58,6 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
 NumberInput.displayName = 'NumberInput';
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(({ className, ...props }, ref) => (
-  <textarea ref={ref} className={cn(controlBase, 'h-auto min-h-[88px] py-2 leading-6 group-data-[density=compact]/form:h-auto group-data-[density=compact]/form:min-h-[72px]', className)} {...props} />
+  <textarea ref={ref} className={cn(controlBase, 'h-auto min-h-[5.5rem] py-2 leading-6 group-data-[density=compact]/form:h-auto group-data-[density=compact]/form:min-h-[4.5rem]', className)} {...props} />
 ));
 Textarea.displayName = 'Textarea';

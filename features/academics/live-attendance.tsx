@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Clock, Download, RotateCcw, Save, Search, Users, XCircle } from 'lucide-react';
+import { CheckCircle2, Download, RotateCcw, Save, Search, Users, XCircle } from 'lucide-react';
 import { MetricCard } from '@/components/cards/cards';
 import {
   AcademicScopeSelects,
@@ -23,10 +23,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { subjectsForScope, useAcademicLookups } from '@/hooks/use-academic-lookups';
 import { useLive } from '@/hooks/use-live';
 import {
+  fetchAttendanceBatches,
+  fetchAttendanceLectures,
   fetchAttendanceRegister,
   fetchAttendanceRoster,
   saveAttendance,
   type AttendanceCode,
+  type AttendanceKind,
+  type AttendanceSlot,
 } from '@/services/attendance';
 import { toast } from '@/stores/toast-store';
 import { cn } from '@/lib/utils';
@@ -34,16 +38,7 @@ import { cn } from '@/lib/utils';
 const CODE_OPTIONS: { v: AttendanceCode; label: string; Icon: typeof CheckCircle2; activeCls: string }[] = [
   { v: 'P', label: 'Present', Icon: CheckCircle2, activeCls: 'border-success/40 bg-success/10 text-success-fg' },
   { v: 'A', label: 'Absent', Icon: XCircle, activeCls: 'border-danger/40 bg-danger/10 text-danger-fg' },
-  { v: 'L', label: 'Late', Icon: Clock, activeCls: 'border-warning/40 bg-warning/10 text-warning-fg' },
 ];
-
-interface AppliedMarkQuery {
-  standardId: number;
-  divisionId: number;
-  date: string;
-  subjectId?: number;
-  seq: number;
-}
 
 interface AppliedRegisterQuery {
   standardId: number;
@@ -56,6 +51,18 @@ interface AppliedRegisterQuery {
   seq: number;
 }
 
+interface LoadedSlot {
+  standardId: number;
+  divisionId: number;
+  date: string;
+  kind: AttendanceKind;
+  slot: AttendanceSlot;
+  batchId?: number;
+  seq: number;
+}
+
+const slotKey = (s: AttendanceSlot) => `${s.subject_id}|${s.period_id}|${s.lecture_no ?? ''}`;
+
 export function LiveAttendanceMark() {
   const qc = useQueryClient();
   const { ready, institute_id, syear, term_id } = useLive();
@@ -63,11 +70,16 @@ export function LiveAttendanceMark() {
 
   const [scope, setScope] = React.useState<AcademicScopeValue>(EMPTY_ACADEMIC_SCOPE);
   const [date, setDate] = React.useState(() => new Date().toISOString().slice(0, 10));
-  const [subjectId, setSubjectId] = React.useState('');
-  const [applied, setApplied] = React.useState<AppliedMarkQuery | null>(null);
+  const [kind, setKind] = React.useState<AttendanceKind>('Regular');
+  const [chosen, setChosen] = React.useState('');
+  const [batchId, setBatchId] = React.useState('');
+  const [applied, setApplied] = React.useState<LoadedSlot | null>(null);
   const [search, setSearch] = React.useState('');
   const [marks, setMarks] = React.useState<Record<number, AttendanceCode>>({});
   const [saving, setSaving] = React.useState(false);
+
+  const stdId = Number(scope.standardId) || 0;
+  const divId = Number(scope.divisionId) || 0;
 
   const scopeKey = `${institute_id}|${syear}|${term_id ?? ''}`;
   const prevScopeKey = React.useRef(scopeKey);
@@ -77,54 +89,88 @@ export function LiveAttendanceMark() {
       setScope(EMPTY_ACADEMIC_SCOPE);
       setApplied(null);
       setMarks({});
+      setChosen('');
     }
   }, [scopeKey]);
 
-  const handleSearch = (e: React.FormEvent) => {
+  // the lectures the user can take attendance for on that day come from the timetable
+  const lecturesQ = useQuery({
+    queryKey: ['live', 'attendance-lectures', institute_id, syear, stdId, divId, date, kind],
+    queryFn: () => fetchAttendanceLectures({ standard_id: stdId, division_id: divId, date, attendance_type: kind }),
+    enabled: ready && stdId > 0 && divId > 0 && !!date,
+    staleTime: 30_000,
+  });
+  const slots = lecturesQ.data?.slots ?? [];
+  const slot = slots.find((s) => slotKey(s) === chosen) ?? null;
+  const needsBatch = !!slot && kind === 'Regular' && (slot.type === 'Lab' || slot.type === 'Tutorial');
+
+  const batchesQ = useQuery({
+    queryKey: ['live', 'attendance-batches', institute_id, syear, stdId, divId, date, slot?.subject_id ?? '', slot?.period_id ?? ''],
+    queryFn: () =>
+      fetchAttendanceBatches({ standard_id: stdId, division_id: divId, date, subject_id: slot!.subject_id, period_id: slot!.period_id }),
+    enabled: ready && needsBatch,
+    staleTime: 30_000,
+  });
+  const batches = batchesQ.data ?? [];
+
+  // reset the dependent choices when the filters above them change
+  React.useEffect(() => {
+    setChosen('');
+    setBatchId('');
+    setApplied(null);
+    setMarks({});
+  }, [stdId, divId, date, kind, institute_id, syear]);
+  React.useEffect(() => {
+    setBatchId('');
+  }, [chosen]);
+
+  const canLoad = !!slot && !lecturesQ.data?.blocked && (!needsBatch || batches.length === 0 || !!batchId);
+
+  const handleLoad = (e: React.FormEvent) => {
     e.preventDefault();
-    const stdId = Number(scope.standardId) || 0;
-    const divId = Number(scope.divisionId) || 0;
-    if (!stdId || !divId || !date) {
-      toast.error('Selection required', 'Please select Section, Semester, Division and Date.');
+    if (!slot) {
+      toast.error('Selection required', 'Please select Semester, Division, Date and the lecture.');
+      return;
+    }
+    if (needsBatch && batches.length > 0 && !batchId) {
+      toast.error('Batch required', 'Select the batch for this lab or tutorial.');
       return;
     }
     setApplied((prev) => ({
       standardId: stdId,
       divisionId: divId,
       date,
-      subjectId: Number(subjectId) || undefined,
+      kind,
+      slot,
+      batchId: Number(batchId) || undefined,
       seq: (prev?.seq ?? 0) + 1,
     }));
   };
 
   const resetFilters = () => {
     setScope(EMPTY_ACADEMIC_SCOPE);
-    setSubjectId('');
+    setKind('Regular');
+    setChosen('');
+    setBatchId('');
     setSearch('');
     setApplied(null);
     setMarks({});
   };
 
+  const slotQuery = (a: LoadedSlot) => ({
+    standard_id: a.standardId,
+    division_id: a.divisionId,
+    date: a.date,
+    attendance_type: a.kind,
+    subject_id: a.slot.subject_id,
+    period_id: a.slot.period_id,
+    batch_id: a.batchId,
+  });
+
   const rosterQ = useQuery({
-    queryKey: [
-      'live',
-      'attendance-roster',
-      institute_id,
-      syear,
-      applied?.standardId ?? 0,
-      applied?.divisionId ?? 0,
-      applied?.date ?? '',
-      applied?.subjectId ?? 0,
-      applied?.seq ?? 0,
-    ],
-    queryFn: () =>
-      fetchAttendanceRoster({
-        standard_id: applied!.standardId,
-        division_id: applied!.divisionId,
-        date: applied!.date,
-        subject_id: applied!.subjectId,
-      }),
-    enabled: ready && applied !== null && applied.standardId > 0 && applied.divisionId > 0 && !!applied.date,
+    queryKey: ['live', 'attendance-roster', institute_id, syear, applied?.standardId ?? 0, applied?.divisionId ?? 0, applied?.date ?? '', applied?.kind ?? '', applied?.slot.subject_id ?? '', applied?.slot.period_id ?? '', applied?.batchId ?? 0, applied?.seq ?? 0],
+    queryFn: () => fetchAttendanceRoster(slotQuery(applied!)),
+    enabled: ready && applied !== null,
     staleTime: 30_000,
   });
 
@@ -153,8 +199,7 @@ export function LiveAttendanceMark() {
 
   const present = students.filter((s) => marks[s.id] === 'P').length;
   const absent = students.filter((s) => marks[s.id] === 'A').length;
-  const late = students.filter((s) => marks[s.id] === 'L').length;
-  const pct = students.length ? Math.round(((present + late) / students.length) * 100) : 0;
+  const pct = students.length ? Math.round((present / students.length) * 100) : 0;
 
   const markAll = (code: AttendanceCode) => {
     const next: Record<number, AttendanceCode> = {};
@@ -167,10 +212,7 @@ export function LiveAttendanceMark() {
     setSaving(true);
     try {
       const res = await saveAttendance({
-        standard_id: applied.standardId,
-        division_id: applied.divisionId,
-        date: applied.date,
-        subject_id: applied.subjectId,
+        ...slotQuery(applied),
         marks: students.map((s) => ({ student_id: s.id, code: marks[s.id] ?? 'P' })),
       });
       toast.success('Attendance saved', res.message);
@@ -183,84 +225,95 @@ export function LiveAttendanceMark() {
     }
   };
 
-  const subjects = React.useMemo(
-    () => subjectsForScope(lookups?.subjects ?? [], lookups?.standards ?? [], scope.gradeId, scope.standardId),
-    [lookups, scope.gradeId, scope.standardId],
-  );
-
-  React.useEffect(() => {
-    if (subjectId && !subjects.some((s) => String(s.id) === subjectId)) {
-      setSubjectId('');
-    }
-  }, [subjects, subjectId]);
+  const kindOptions = [
+    { value: 'Regular', label: 'Regular' },
+    ...(lecturesQ.data?.show_extra || kind === 'Extra' ? [{ value: 'Extra', label: 'Extra lecture' }] : []),
+    ...(lecturesQ.data?.show_proxy || kind === 'Proxy' ? [{ value: 'Proxy', label: 'Proxy lecture' }] : []),
+  ];
+  const blocked = lecturesQ.data?.blocked ?? null;
 
   return (
     <div className="space-y-4">
       <Card className="p-4">
-        <form onSubmit={handleSearch} className="flex flex-wrap items-end gap-3">
-          <div className="grid min-w-[260px] flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <form onSubmit={handleLoad} className="flex flex-wrap items-end gap-3">
+          <div className="grid min-w-[16.25rem] flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <AcademicScopeSelects value={scope} onChange={setScope} lookups={lookups} requireSemesterOption />
             <Field label="Date">
               {(a) => <DatePicker id={a.id} value={date} onValueChange={setDate} />}
             </Field>
-            <Field label="Subject (optional)">
+            {kindOptions.length > 1 && (
+              <Field label="Attendance type">
+                {(a) => <Select id={a.id} value={kind} onValueChange={(v) => setKind(v as AttendanceKind)} options={kindOptions} />}
+              </Field>
+            )}
+            <Field label="Lecture">
               {(a) => (
                 <Select
                   id={a.id}
-                  value={subjectId || '__day'}
-                  onValueChange={(v) => setSubjectId(v === '__day' ? '' : v)}
-                  options={[
-                    { value: '__day', label: 'Daily / All-day' },
-                    ...subjects.map((sub) => ({
-                      value: String(sub.id),
-                      label: sub.code ? `${sub.code} - ${sub.name}` : sub.name,
-                    })),
-                  ]}
+                  value={chosen}
+                  onValueChange={setChosen}
+                  placeholder={stdId && divId ? (lecturesQ.isLoading ? 'Loading…' : 'Select lecture') : 'Select semester and division'}
+                  options={slots.map((s) => ({ value: slotKey(s), label: s.type === 'Lecture' ? s.label : `${s.label} (${s.type})` }))}
+                  disabled={slots.length === 0}
                 />
               )}
             </Field>
+            {needsBatch && batches.length > 0 && (
+              <Field label="Batch">
+                {(a) => (
+                  <Select
+                    id={a.id}
+                    value={batchId}
+                    onValueChange={setBatchId}
+                    placeholder="Select batch"
+                    options={batches.map((b) => ({ value: String(b.id), label: b.title }))}
+                  />
+                )}
+              </Field>
+            )}
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
             <Button type="button" variant="outline" size="sm" onClick={resetFilters}>
               <RotateCcw className="size-3.5" />
               Reset
             </Button>
-            <Button type="submit" size="sm">
+            <Button type="submit" size="sm" disabled={!canLoad}>
               <Search className="size-3.5" />
-              Search
+              Load students
             </Button>
           </div>
         </form>
       </Card>
 
-      {applied && rosterQ.data?.holiday && (
-        <Alert variant="warning" title="Holiday on selected date">
-          {applied.date} is marked as {rosterQ.data.holiday}. You can still view or adjust attendance if needed.
+      {blocked && (
+        <Alert variant="warning" title={blocked === 'Sunday' ? 'Sunday' : 'Holiday'}>
+          {blocked === 'Sunday' ? `${date} falls on a Sunday` : `${date} is a holiday (${blocked})`}, so attendance cannot be taken for this class.
         </Alert>
       )}
-      {applied && rosterQ.data?.is_sunday && (
-        <Alert variant="info" title="Sunday">
-          {applied.date} falls on a Sunday.
+      {!blocked && stdId > 0 && divId > 0 && lecturesQ.data && slots.length === 0 && (
+        <Alert variant="info" title="No lectures found">
+          {kind === 'Regular'
+            ? 'There is no lecture in your timetable for this class on this date.'
+            : `You have no ${kind.toLowerCase()} lecture assigned for this class on this date.`}
         </Alert>
       )}
 
       {!applied ? (
         <Card className="p-8 text-center text-sm text-text-secondary">
           <Users className="mx-auto mb-2 size-7 text-text-muted" />
-          Select Section, Semester, Division and Date, then click <strong>Search</strong> to load students.
+          Select Semester, Division, Date and the lecture, then click <strong>Load students</strong>.
         </Card>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             <MetricCard label="Students" value={String(students.length)} hint={rosterQ.data?.already_marked ? 'Already marked' : 'Ready to mark'} />
             <MetricCard label="Present" value={String(present)} hint={`${pct}% attendance`} />
             <MetricCard label="Absent" value={String(absent)} />
-            <MetricCard label="Late" value={String(late)} />
           </div>
 
           <Card className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-              <div className="relative min-w-[220px] max-w-sm flex-1">
+              <div className="relative min-w-[13.75rem] max-w-sm flex-1">
                 <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-text-muted" aria-hidden />
                 <Input
                   value={search}
@@ -270,6 +323,7 @@ export function LiveAttendanceMark() {
                 />
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <span className="text-support text-text-secondary">{applied.slot.label}</span>
                 {rosterQ.data?.already_marked && <Badge variant="success">Saved for {applied.date}</Badge>}
                 <Button type="button" size="sm" variant="outline" onClick={() => markAll('P')} disabled={students.length === 0}>
                   <RotateCcw className="size-3.5" />
@@ -285,7 +339,7 @@ export function LiveAttendanceMark() {
             ) : filtered.length === 0 ? (
               <div className="p-8 text-center text-sm text-text-secondary">
                 <Users className="mx-auto mb-2 size-7 text-text-muted" />
-                No active students found for this semester and division.
+                No active students found for this lecture.
               </div>
             ) : (
               <ul className="divide-y divide-border">
@@ -330,7 +384,7 @@ export function LiveAttendanceMark() {
             )}
 
             <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur">
-              <div className="flex min-w-[220px] flex-1 max-w-xs items-center gap-3">
+              <div className="flex min-w-[13.75rem] flex-1 max-w-xs items-center gap-3">
                 <Progress value={pct} label="Class attendance percentage" tone={pct < 75 ? 'danger' : 'success'} />
                 <span className="tabular text-sm font-semibold text-navy">{pct}%</span>
               </div>
@@ -449,7 +503,7 @@ export function LiveAttendanceRegister() {
 
   const exportCsv = () => {
     if (rows.length === 0 || !applied) return;
-    const header = ['Roll No', 'Enrolment No', 'Student', ...dates, 'Present', 'Absent', 'Late', 'Percentage'];
+    const header = ['Roll No', 'Enrolment No', 'Student', ...dates, 'Present', 'Absent', 'Percentage'];
     const lines = [
       header.join(','),
       ...rows.map((r) =>
@@ -460,7 +514,6 @@ export function LiveAttendanceRegister() {
           ...dates.map((dt) => r.daily[dt] ?? ''),
           r.present,
           r.absent,
-          r.late,
           `${r.percentage}%`,
         ].join(','),
       ),
@@ -586,7 +639,6 @@ export function LiveAttendanceRegister() {
                         ))}
                         <th className="px-2.5 py-2 text-center font-semibold text-navy">P</th>
                         <th className="px-2.5 py-2 text-center font-semibold text-navy">A</th>
-                        <th className="px-2.5 py-2 text-center font-semibold text-navy">L</th>
                         <th className="px-3 py-2 text-right font-semibold text-navy">%</th>
                       </tr>
                     </thead>
@@ -606,7 +658,6 @@ export function LiveAttendanceRegister() {
                                   'px-2 py-2 text-center font-medium',
                                   c === 'P' && 'text-success-fg',
                                   c === 'A' && 'bg-danger/10 text-danger-fg',
-                                  c === 'L' && 'bg-warning/10 text-warning-fg',
                                 )}
                               >
                                 {c || '-'}
@@ -615,7 +666,6 @@ export function LiveAttendanceRegister() {
                           })}
                           <td className="px-2.5 py-2 text-center">{r.present}</td>
                           <td className="px-2.5 py-2 text-center">{r.absent}</td>
-                          <td className="px-2.5 py-2 text-center">{r.late}</td>
                           <td className={cn('px-3 py-2 text-right font-semibold', r.marked > 0 && r.percentage < 75 ? 'text-danger-fg' : 'text-success-fg')}>
                             {r.marked > 0 ? `${r.percentage}%` : '-'}
                           </td>

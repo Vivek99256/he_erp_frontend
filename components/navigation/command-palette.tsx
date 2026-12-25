@@ -47,7 +47,7 @@ export function CommandPalette() {
         <div className="-mx-6 -my-5">
           <div className="flex items-center gap-2 border-b border-border px-4"><Search className="size-4 text-text-secondary" aria-hidden />
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search modules, menus and operations..." aria-label="Search menus" className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-text-muted" />
-            <kbd className="rounded border border-border px-1.5 py-0.5 text-[11px] text-text-secondary">Esc</kbd></div>
+            <kbd className="rounded border border-border px-1.5 py-0.5 text-[0.6875rem] text-text-secondary">Esc</kbd></div>
           <ul role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto p-2">
             {results.length === 0 && <li className="px-3 py-8 text-center text-sm text-text-secondary">No matching menus</li>}
             {results.map((r, i) => (

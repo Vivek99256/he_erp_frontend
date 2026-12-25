@@ -31,7 +31,7 @@ export function LifecycleStepper({ status }: { status: LifecycleStage }) {
                     : 'border-border bg-background text-text-secondary',
               )}
             >
-              <span className="flex size-4 items-center justify-center rounded-full bg-surface text-[11px] font-bold">
+              <span className="flex size-4 items-center justify-center rounded-full bg-surface text-[0.6875rem] font-bold">
                 {done ? <Check className="size-3" /> : idx + 1}
               </span>
               {stage.label}

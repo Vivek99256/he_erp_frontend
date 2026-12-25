@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
+import { CustomModuleGate } from '@/features/account/custom-module-page';
 import type { MenuItem } from '@/types';
 
 /**
@@ -36,6 +37,12 @@ export function OperationScreen({
     return <ScreenView spec={spec} id={item.opId} label={item.label} moduleLabel={moduleLabel} item={item} compact={compact} />;
   }
 
+  // a page made in Custom module has no built screen of its own: the generic page of its table takes its place
+  if (!compact && item.legacy) return <CustomModuleGate link={item.legacy} fallback={<NotBuilt item={item} trailLabels={trailLabels} compact={false} />} />;
+  return <NotBuilt item={item} trailLabels={trailLabels} compact={compact} />;
+}
+
+function NotBuilt({ item, trailLabels, compact }: { item: MenuItem; trailLabels: string[]; compact: boolean }) {
   const path = trailLabels.join(' / ');
 
   if (compact) {

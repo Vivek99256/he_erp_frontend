@@ -24,7 +24,7 @@ function Qr({ seed }: { seed: string }) {
 
 function IdCard({ name, enrollment, program, sem, div, blood, side }: { name: string; enrollment: string; program: string; sem: string; div: string; blood: string; side: 'front' | 'back' }) {
   return (
-    <div className="mx-auto w-full max-w-[280px] overflow-hidden rounded-card border border-border bg-surface shadow-card">
+    <div className="mx-auto w-full max-w-[17.5rem] overflow-hidden rounded-card border border-border bg-surface shadow-card">
       <div className="flex items-center gap-2 bg-primary px-4 py-3 text-primary-foreground"><span className="flex size-8 items-center justify-center rounded-full bg-surface/20 text-xs font-bold">EV</span><div className="leading-tight"><p className="text-sm font-bold">EduVanta Institute</p><p className="text-support opacity-80">of Technology and Management</p></div></div>
       {side === 'front' ? (
         <div className="space-y-3 p-4 text-center">
@@ -71,7 +71,7 @@ export function IdCardsScreen({ label }: CustomProps) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
         <Card className="overflow-hidden lg:col-span-3">
           <div className="flex items-center gap-3 border-b border-border px-4 py-3"><Checkbox checked={allOn ? true : picked.size ? 'indeterminate' : false} onCheckedChange={(v) => setPicked(v === true ? new Set(roster.map((s) => s.id)) : new Set())} aria-label="Select all students" /><span className="text-sm font-medium">{picked.size} of {roster.length} selected</span></div>
-          <ul className="max-h-[520px] divide-y divide-border overflow-y-auto">
+          <ul className="max-h-[32.5rem] divide-y divide-border overflow-y-auto">
             {roster.map((s) => (
               <li key={s.id} className={`flex items-center gap-3 px-4 py-2.5 ${s.id === active ? 'bg-primary-soft/50' : ''}`}>
                 <Checkbox checked={picked.has(s.id)} onCheckedChange={(v) => toggle(s.id, v === true)} aria-label={`Select ${s.name}`} />

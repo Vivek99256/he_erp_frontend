@@ -3,6 +3,7 @@ import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Download, Search, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Alert } from '@/components/ui/alert';
 import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -130,14 +131,20 @@ export function HrmsAttendanceReportScreen(_props: CustomProps) {
           Select Date range and click <strong>Search</strong> to view Staff Attendance Report.
         </Card>
       ) : (
-        <Card className="overflow-hidden">
+        <>
+          {q.data?.truncated && (
+            <Alert variant="warning" title="Showing the first 5,000 records">
+              {q.data.total.toLocaleString('en-IN')} records match. Narrow the date range or pick a staff member to see the rest.
+            </Alert>
+          )}
+          <Card className="overflow-hidden">
           {q.isLoading ? (
             <div className="space-y-2 p-4">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
           ) : rows.length === 0 ? (
             <p className="p-8 text-center text-sm text-text-secondary">No staff attendance logs found for this period.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[720px] border-collapse text-left text-sm tabular">
+              <table className="w-full min-w-[45rem] border-collapse text-left text-sm tabular">
                 <thead>
                   <tr className="border-b border-border bg-background text-support font-semibold text-text-secondary">
                     <th className="px-4 py-2.5">Code</th>
@@ -165,7 +172,8 @@ export function HrmsAttendanceReportScreen(_props: CustomProps) {
               </table>
             </div>
           )}
-        </Card>
+          </Card>
+        </>
       )}
     </div>
   );
@@ -179,12 +187,12 @@ export function EarlyGoingReportScreen(_props: CustomProps) {
   const [fromDate, setFromDate] = React.useState(() => `${new Date().toISOString().slice(0, 7)}-01`);
   const [toDate, setToDate] = React.useState(() => new Date().toISOString().slice(0, 10));
   const [userId, setUserId] = React.useState('');
-  const [beforeTime, setBeforeTime] = React.useState('17:00');
+  const [beforeTime, setBeforeTime] = React.useState('');
   const [applied, setApplied] = React.useState<{
     fromDate: string;
     toDate: string;
     userId?: number;
-    beforeTime: string;
+    beforeTime?: string;
     seq: number;
   } | null>(null);
 
@@ -197,7 +205,7 @@ export function EarlyGoingReportScreen(_props: CustomProps) {
         from_date: applied!.fromDate,
         to_date: applied!.toDate,
         user_id: applied!.userId,
-        before_time: applied!.beforeTime,
+        before_time: applied!.beforeTime || undefined,
       }),
     enabled: ready && applied !== null,
     staleTime: 30_000,
@@ -215,7 +223,7 @@ export function EarlyGoingReportScreen(_props: CustomProps) {
               fromDate,
               toDate,
               userId: Number(userId) || undefined,
-              beforeTime,
+              beforeTime: beforeTime || undefined,
               seq: (p?.seq ?? 0) + 1,
             }));
           }}
@@ -240,7 +248,7 @@ export function EarlyGoingReportScreen(_props: CustomProps) {
               />
             )}
           </Field>
-          <Field label="Punch Out Before">
+          <Field label="Punch out before (optional)" helper="Empty = each staff member's own out time">
             {(a) => <Input {...a} type="time" value={beforeTime} onChange={(e) => setBeforeTime(e.target.value)} />}
           </Field>
           <div className="flex items-end gap-2">
@@ -252,13 +260,14 @@ export function EarlyGoingReportScreen(_props: CustomProps) {
               onClick={() =>
                 downloadCsv(
                   'early-going-report.csv',
-                  ['Code', 'Staff Name', 'Date', 'Punch In', 'Punch Out', 'Duration', 'Out Note'],
+                  ['Code', 'Staff Name', 'Date', 'Punch In', 'Punch Out', 'Expected Out', 'Duration', 'Out Note'],
                   rows.map((r) => [
                     r.user_code ?? '',
                     r.name,
                     r.day,
                     r.punchin_time ?? '-',
                     r.punchout_time ?? '-',
+                    r.expected_out ?? '-',
                     r.duration ?? '-',
                     r.out_note ?? '',
                   ]),
@@ -282,14 +291,24 @@ export function EarlyGoingReportScreen(_props: CustomProps) {
           Select Date range and threshold time, then click <strong>Search</strong> to view Early Going Report.
         </Card>
       ) : (
-        <Card className="overflow-hidden">
+        <>
+          {q.data?.truncated && (
+            <Alert variant="warning" title="Showing the first 5,000 records">
+              {q.data.total.toLocaleString('en-IN')} records match. Narrow the date range or pick a staff member to see the rest.
+            </Alert>
+          )}
+          <Card className="overflow-hidden">
           {q.isLoading ? (
             <div className="space-y-2 p-4">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
           ) : rows.length === 0 ? (
-            <p className="p-8 text-center text-sm text-text-secondary">No early-going records found.</p>
+            <p className="p-8 text-center text-sm text-text-secondary">
+              {applied.beforeTime
+                ? 'No staff punched out before that time in this range.'
+                : 'No staff left before their own set out time. Enter a cut-off time to check everybody against one time.'}
+            </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[700px] border-collapse text-left text-sm tabular">
+              <table className="w-full min-w-[43.75rem] border-collapse text-left text-sm tabular">
                 <thead>
                   <tr className="border-b border-border bg-background text-support font-semibold text-text-secondary">
                     <th className="px-4 py-2.5">Code</th>
@@ -297,6 +316,7 @@ export function EarlyGoingReportScreen(_props: CustomProps) {
                     <th className="px-4 py-2.5">Date</th>
                     <th className="px-4 py-2.5">Punch In</th>
                     <th className="px-4 py-2.5">Punch Out</th>
+                    <th className="px-4 py-2.5">Expected Out</th>
                     <th className="px-4 py-2.5">Duration</th>
                     <th className="px-4 py-2.5">Out Note</th>
                   </tr>
@@ -309,6 +329,7 @@ export function EarlyGoingReportScreen(_props: CustomProps) {
                       <td className="px-4 py-2.5">{r.day}</td>
                       <td className="px-4 py-2.5">{r.punchin_time || '-'}</td>
                       <td className="px-4 py-2.5 font-semibold text-warning-fg">{r.punchout_time || '-'}</td>
+                      <td className="px-4 py-2.5">{r.expected_out || '-'}</td>
                       <td className="px-4 py-2.5">{r.duration || '-'}</td>
                       <td className="px-4 py-2.5 text-text-secondary">{r.out_note || '-'}</td>
                     </tr>
@@ -317,7 +338,8 @@ export function EarlyGoingReportScreen(_props: CustomProps) {
               </table>
             </div>
           )}
-        </Card>
+          </Card>
+        </>
       )}
     </div>
   );

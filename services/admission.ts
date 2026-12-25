@@ -20,8 +20,7 @@ export interface AdmissionApplicationRow {
 }
 
 export interface AdmissionDashboardData {
-  metrics?: Record<string, number>;
-  counts?: Record<string, number>;
+  metrics?: Record<string, { label: string; count: number }>;
   funnel?: { stage: string; count: number }[];
   recent?: AdmissionApplicationRow[];
   [key: string]: unknown;

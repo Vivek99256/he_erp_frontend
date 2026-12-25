@@ -5,6 +5,7 @@ import animate from 'tailwindcss-animate';
 const c = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
 const config: Config = {
+  darkMode: ['selector', "[data-theme='dark']"],
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './features/**/*.{ts,tsx}'],
   theme: {
     extend: {
@@ -19,7 +20,7 @@ const config: Config = {
         'text-secondary': c('text-secondary'),
         'text-muted': c('text-muted'),
         subtle: c('text-subtle'),
-        primary: { DEFAULT: c('primary'), hover: c('primary-hover'), soft: c('primary-soft'), foreground: c('surface') },
+        primary: { DEFAULT: c('primary'), hover: c('primary-hover'), soft: c('primary-soft'), foreground: c('on-primary') },
         sky: { DEFAULT: c('sky') },
         success: { DEFAULT: c('success'), fg: c('success-fg') },
         warning: { DEFAULT: c('warning'), fg: c('warning-fg') },

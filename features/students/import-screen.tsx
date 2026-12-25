@@ -58,7 +58,7 @@ export function ImportScreen({ label }: CustomProps) {
               <div className="grid grid-cols-3 gap-3"><MetricCard label="Rows read" value={String(total)} /><MetricCard label="Ready to import" value={String(total - bad)} /><MetricCard label="With errors" value={String(bad)} /></div>
               <Alert variant={phase === 'imported' ? 'success' : 'warning'} title={phase === 'imported' ? 'Import completed' : 'Rows with errors are skipped'}>{phase === 'imported' ? `${total - bad} students were created. Download the error file to fix and re-upload the rest.` : 'Fix the rows below in your sheet and upload again, or import the valid rows now.'}</Alert>
               <div className="overflow-x-auto rounded-control border border-border">
-                <table className="w-full min-w-[520px] text-sm"><caption className="sr-only">Rows with validation errors</caption>
+                <table className="w-full min-w-[32.5rem] text-sm"><caption className="sr-only">Rows with validation errors</caption>
                   <thead><tr className="border-b border-border bg-background text-left text-support text-text-secondary"><th scope="col" className="px-3 py-2 font-semibold">Row</th><th scope="col" className="px-3 py-2 font-semibold">Column</th><th scope="col" className="px-3 py-2 font-semibold">Problem</th><th scope="col" className="px-3 py-2 font-semibold">Status</th></tr></thead>
                   <tbody>{ERRORS.map((e) => <tr key={e.row} className="border-b border-border last:border-0"><td className="px-3 py-2 tabular">{e.row}</td><td className="px-3 py-2 font-mono text-support">{e.field}</td><td className="px-3 py-2">{e.error}</td><td className="px-3 py-2"><StatusBadge status="Rejected" /></td></tr>)}</tbody></table>
               </div>

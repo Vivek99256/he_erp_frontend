@@ -10,10 +10,13 @@ const jakarta = localFont({ src: '../node_modules/@fontsource-variable/plus-jaka
 export const metadata: Metadata = { title: { default: 'Scholar Clone College ERP', template: '%s | Scholar Clone ERP' }, description: 'Premium College ERP design system' };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#2563EB' };
 
+/** Sets the chosen theme before the first paint, so a dark page does not flash white. */
+const themeScript = "try{if(JSON.parse(localStorage.getItem('erp-ui')).state.theme==='dark')document.documentElement.dataset.theme='dark'}catch(e){}";
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
-      <head><style dangerouslySetInnerHTML={{ __html: tokensCss }} /></head>
+    <html lang="en" className={`${inter.variable} ${jakarta.variable}`} suppressHydrationWarning>
+      <head><style dangerouslySetInnerHTML={{ __html: tokensCss }} /><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body><Providers>{children}</Providers></body>
     </html>
   );

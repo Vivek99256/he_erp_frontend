@@ -35,7 +35,7 @@ export function PayslipSheet({ emp, month }: { emp: PayEmployee; month: string }
           <Meta label="Bank account" value={emp.account} /><Meta label="Days paid" value={`${emp.paidDays} of ${emp.daysInMonth}`} />
         </dl>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[480px] border-collapse text-left">
+          <table className="w-full min-w-[30rem] border-collapse text-left">
             <thead><tr className="border-y border-border bg-background text-support text-text-secondary"><th className="px-3 py-2 font-medium">Earnings</th><th className="px-3 py-2 text-right font-medium">Amount</th><th className="border-l border-border px-3 py-2 font-medium">Deductions</th><th className="px-3 py-2 text-right font-medium">Amount</th></tr></thead>
             <tbody>
               {Array.from({ length: rows }, (_, i) => (

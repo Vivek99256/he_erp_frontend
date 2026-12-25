@@ -114,7 +114,7 @@ export function ScrollableTabStrip({
               disabled={item.disabled}
               onClick={() => onSelect(item.id)}
               className={cn(
-                'inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-control px-3.5 text-[13px] font-semibold transition-all duration-nav disabled:cursor-not-allowed disabled:text-text-muted',
+                'inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-control px-3.5 text-[0.8125rem] font-semibold transition-all duration-nav disabled:cursor-not-allowed disabled:text-text-muted',
                 isActive
                   ? 'bg-primary text-primary-foreground shadow-card'
                   : 'border border-transparent bg-surface/80 text-text-secondary hover:border-border hover:bg-surface hover:text-navy',
@@ -137,11 +137,11 @@ export function ScrollableTabStrip({
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
           aria-expanded={menuOpen}
-          className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border bg-surface px-2.5 text-[13px] font-semibold text-foreground transition-colors duration-nav hover:border-sky hover:text-primary"
+          className="inline-flex h-8 items-center gap-1.5 rounded-control border border-border bg-surface px-2.5 text-[0.8125rem] font-semibold text-foreground transition-colors duration-nav hover:border-sky hover:text-primary"
         >
           <LayoutList className="size-3.5 text-text-secondary" aria-hidden />
           <span>All</span>
-          <span className="rounded bg-primary-soft px-1.5 py-0.5 text-[11px] font-semibold leading-none tabular text-primary">
+          <span className="rounded bg-primary-soft px-1.5 py-0.5 text-[0.6875rem] font-semibold leading-none tabular text-primary">
             {items.length}
           </span>
         </button>
@@ -160,7 +160,7 @@ export function ScrollableTabStrip({
                     onSelect(item.id);
                   }}
                   className={cn(
-                    'flex w-full items-center justify-between gap-3 rounded-control px-3 py-2 text-left text-[13px] font-medium transition-colors duration-nav disabled:cursor-not-allowed disabled:text-text-muted',
+                    'flex w-full items-center justify-between gap-3 rounded-control px-3 py-2 text-left text-[0.8125rem] font-medium transition-colors duration-nav disabled:cursor-not-allowed disabled:text-text-muted',
                     isActive ? 'bg-primary-soft font-semibold text-primary' : 'text-foreground hover:bg-primary-soft/50 hover:text-primary',
                   )}
                 >

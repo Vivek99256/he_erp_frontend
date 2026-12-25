@@ -76,7 +76,7 @@ export function InternshipDashboardScreen(_props: CustomProps) {
       {/* Filters & Export */}
       <Card className="p-3.5">
         <div data-density="compact" className="group/form flex flex-wrap items-end gap-2.5">
-          <Field label="Department / Section" className="min-w-[160px] flex-1">
+          <Field label="Department / Section" className="min-w-[10rem] flex-1">
             {(a) => (
               <Select
                 {...a}
@@ -86,7 +86,7 @@ export function InternshipDashboardScreen(_props: CustomProps) {
               />
             )}
           </Field>
-          <Field label="Internship Type" className="min-w-[160px] flex-1">
+          <Field label="Internship Type" className="min-w-[10rem] flex-1">
             {(a) => (
               <Select
                 {...a}
@@ -96,7 +96,7 @@ export function InternshipDashboardScreen(_props: CustomProps) {
               />
             )}
           </Field>
-          <Field label="Lifecycle Status" className="min-w-[150px] flex-1">
+          <Field label="Lifecycle Status" className="min-w-[9.375rem] flex-1">
             {(a) => (
               <Select
                 {...a}
@@ -176,7 +176,7 @@ export function InternshipDashboardScreen(_props: CustomProps) {
                     <span className="tabular text-text-secondary">{item.count}</span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-background">
-                    <div className="h-full rounded-full bg-navy" style={{ width: `${(item.count / maxType) * 100}%` }} />
+                    <div className="h-full rounded-full bg-navy dark:!bg-sky" style={{ width: `${(item.count / maxType) * 100}%` }} />
                   </div>
                 </div>
               ))

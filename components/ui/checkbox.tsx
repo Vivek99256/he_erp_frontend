@@ -7,7 +7,7 @@ import { Check, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const Checkbox = React.forwardRef<React.ElementRef<typeof C.Root>, React.ComponentPropsWithoutRef<typeof C.Root>>(({ className, ...p }, ref) => (
-  <C.Root ref={ref} className={cn('flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border border-border bg-surface transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary aria-[invalid=true]:border-danger', className)} {...p}>
+  <C.Root ref={ref} className={cn('flex size-[1.125rem] shrink-0 items-center justify-center rounded-[5px] border border-border bg-surface transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary aria-[invalid=true]:border-danger', className)} {...p}>
     <C.Indicator className="text-primary-foreground">{p.checked === 'indeterminate' ? <Minus className="size-3.5" strokeWidth={3} /> : <Check className="size-3.5" strokeWidth={3} />}</C.Indicator>
   </C.Root>
 ));
@@ -15,7 +15,7 @@ Checkbox.displayName = 'Checkbox';
 
 export const RadioGroup = R.Root;
 export const RadioGroupItem = React.forwardRef<React.ElementRef<typeof R.Item>, React.ComponentPropsWithoutRef<typeof R.Item>>(({ className, ...p }, ref) => (
-  <R.Item ref={ref} className={cn('flex size-[18px] shrink-0 items-center justify-center rounded-full border border-border bg-surface transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary', className)} {...p}>
+  <R.Item ref={ref} className={cn('flex size-[1.125rem] shrink-0 items-center justify-center rounded-full border border-border bg-surface transition-colors hover:border-primary disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary', className)} {...p}>
     <R.Indicator className="size-2.5 rounded-full bg-primary" />
   </R.Item>
 ));

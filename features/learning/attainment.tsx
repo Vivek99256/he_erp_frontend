@@ -56,10 +56,10 @@ export function Attainment({ label }: CustomProps) {
         <Card className="overflow-hidden">
           <div className="border-b border-border p-4"><h2 className="text-card-title text-navy">Course outcome attainment</h2><p className="text-support text-text-secondary">Marks are the share of students scoring 60% or more in each tool.</p></div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] border-collapse text-sm">
+            <table className="w-full min-w-[51.25rem] border-collapse text-sm">
               <thead><tr className="border-b border-border bg-background text-left text-support text-text-secondary">
                 <th scope="col" className="px-3 py-2.5 font-medium">Outcome</th><th scope="col" className="px-3 py-2.5 text-right font-medium">Internal</th><th scope="col" className="px-3 py-2.5 text-right font-medium">Mid-sem</th><th scope="col" className="px-3 py-2.5 text-right font-medium">End-sem</th>
-                <th scope="col" className="px-3 py-2.5 text-right font-medium">Direct</th><th scope="col" className="px-3 py-2.5 text-right font-medium">Exit survey</th><th scope="col" className="min-w-[160px] px-3 py-2.5 font-medium">Final attainment</th><th scope="col" className="px-3 py-2.5 text-right font-medium">Level</th><th scope="col" className="px-3 py-2.5 font-medium">Against target</th>
+                <th scope="col" className="px-3 py-2.5 text-right font-medium">Direct</th><th scope="col" className="px-3 py-2.5 text-right font-medium">Exit survey</th><th scope="col" className="min-w-[10rem] px-3 py-2.5 font-medium">Final attainment</th><th scope="col" className="px-3 py-2.5 text-right font-medium">Level</th><th scope="col" className="px-3 py-2.5 font-medium">Against target</th>
               </tr></thead>
               <tbody>
                 {d.cos.map((x) => (

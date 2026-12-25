@@ -42,11 +42,11 @@ export function HallTicketCard({ s, exam, program, sem, ticketNo, centre }: { s:
         </dl>
         <div className="flex w-24 shrink-0 flex-col items-center gap-1">
           <Avatar name={s.name} size="lg" className="!size-20 rounded-control text-lg" />
-          <span className="text-[11px] text-subtle">Photograph</span>
+          <span className="text-[0.6875rem] text-subtle">Photograph</span>
         </div>
       </div>
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[420px] border-collapse text-sm">
+        <table className="w-full min-w-[26.25rem] border-collapse text-sm">
           <thead><tr className="border-y border-border bg-background text-left text-support text-text-secondary"><th className="px-2 py-1.5 font-medium">Date</th><th className="px-2 py-1.5 font-medium">Course</th><th className="px-2 py-1.5 font-medium">Session</th></tr></thead>
           <tbody>
             {SEM5_COURSES.slice(0, 5).map((c, i) => (
@@ -118,7 +118,7 @@ export function HallTicketGenerator({ label }: CustomProps) {
             <Button size="sm" onClick={generate}><Ticket />Generate tickets</Button>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] border-collapse text-sm">
+            <table className="w-full min-w-[35rem] border-collapse text-sm">
               <thead><tr className="border-b border-border bg-background text-left text-support text-text-secondary">
                 <th scope="col" className="w-10 px-3 py-2.5"><Checkbox aria-label="Select all eligible students" checked={allOn} onCheckedChange={(v) => setPicked(v === true ? Object.fromEntries(eligible.map((x) => [x.s.id, true])) : {})} /></th>
                 <th scope="col" className="px-3 py-2.5 font-medium">Student</th><th scope="col" className="px-3 py-2.5 font-medium">Attendance</th><th scope="col" className="px-3 py-2.5 font-medium">Eligibility</th><th scope="col" className="px-3 py-2.5 text-right font-medium"><span className="sr-only">Preview</span></th>

@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { MetricCard } from '@/components/cards/cards';
 import { Alert } from '@/components/ui/alert';
 import { StatusBadge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Field } from '@/components/ui/field';
@@ -48,7 +49,7 @@ function SampleListBody({ spec, id }: { spec: ListSpec; id: string }) {
 function ListBody({ spec, id }: { spec: ListSpec; id: string }) {
   const { data: session } = useSession();
   if (spec.live && !session) return <DataBlock spec={spec} rows={[]} loading />;
-  if (spec.live && session?.live) return <LiveListBody spec={spec} />;
+  if (spec.live && session?.live) return <LiveListBody spec={spec} opId={id} />;
   return <SampleListBody spec={spec} id={id} />;
 }
 
@@ -102,7 +103,15 @@ function CardsBody({ spec }: { spec: CardsSpec }) {
   );
 }
 
+/** A spec with no server source: its rows and figures are generated, and its forms save nothing. Demo mode only. */
+const isSampleSpec = (spec: ScreenSpec) => spec.type === 'form' || spec.type === 'cards' || spec.type === 'report' || (spec.type === 'list' && !spec.live);
+
 function BodyOf({ spec, id, label, moduleLabel }: { spec: ScreenSpec; id: string; label: string; moduleLabel: string }): React.ReactElement {
+  const { data: session } = useSession();
+  if (isSampleSpec(spec)) {
+    if (!session) return <Skeleton className="h-64 w-full" />;
+    if (session.live) return <Alert variant="info" title="Not available yet">This screen is not connected to the ERP yet, so there is nothing to show.</Alert>;
+  }
   switch (spec.type) {
     case 'list': return <ListBody spec={spec} id={id} />;
     case 'report': return <ReportBody spec={spec} id={id} />;
@@ -119,12 +128,12 @@ function BodyOf({ spec, id, label, moduleLabel }: { spec: ScreenSpec; id: string
 
 export function ScreenView({ spec, id, label, moduleLabel, item, compact }: { spec: ScreenSpec; id: string; label: string; moduleLabel: string; item?: MenuItem; compact?: boolean }) {
   const statusBanner = item?.status ? STATUS_TEXT[item.status] : null;
-  const banner = spec.banner ?? statusBanner;
+  const { data: session } = useSession();
+  // live mode shows no design-preview banner or sample footer: a sample spec is replaced by "not available yet"
+  const banner = session?.live && isSampleSpec(spec) ? null : spec.banner ?? statusBanner;
   const title = spec.type === 'custom' ? label : spec.title ?? label;
   const description = spec.type === 'custom' ? undefined : spec.description;
-  const { data: session } = useSession();
-  const isLive = spec.type === 'list' && !!spec.live && !!session?.live;
-  const sample = spec.type !== 'custom' && !isLive && !(item?.status && item.status !== 'ready');
+  const sample = !!session && !session.live && spec.type !== 'custom' && !(item?.status && item.status !== 'ready');
   return (
     <>
       {spec.type !== 'custom' && !compact && <PageHeader title={title} description={description} />}

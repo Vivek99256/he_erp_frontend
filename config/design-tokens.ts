@@ -35,6 +35,20 @@ export const statusTextTokens: ColorToken[] = [
   { name: 'Info text', cssVar: 'info-fg', hex: '#0369A1', usage: 'Status text on white / tint (AA)', tailwind: 'text-info-fg' },
 ];
 
+/** Text and icons on the primary and status colours: white in both themes. */
+export const onColorTokens: ColorToken[] = [
+  { name: 'On primary', cssVar: 'on-primary', hex: '#FFFFFF', usage: 'Text on filled buttons', tailwind: 'text-primary-foreground' },
+];
+
+/** The same variables in the dark theme. A variable left out keeps its light value. */
+export const darkColors: Record<string, string> = {
+  navy: '#F5F5F5', primary: '#4C8DF6', 'primary-hover': '#3B7BE6', sky: '#7CB7FF', 'primary-soft': '#1F1F1F',
+  background: '#000000', surface: '#111111', border: '#2A2A2A', foreground: '#E8E8E8',
+  'text-secondary': '#A3A3A3', 'text-muted': '#767676', 'text-subtle': '#B4B4B4',
+  success: '#22C55E', warning: '#F59E0B', danger: '#EF4444', info: '#38BDF8',
+  'success-fg': '#86EFAC', 'warning-fg': '#FCD34D', 'danger-fg': '#FCA5A5', 'info-fg': '#7DD3FC',
+};
+
 export const spacingScale = [4, 8, 12, 16, 20, 24, 32, 40, 48, 64] as const;
 export const radiusTokens = [
   { name: 'Input / Button / Nav tab', value: '8px', cls: 'rounded-control' },

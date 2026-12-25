@@ -22,6 +22,7 @@ export function OptionalSubjectScreen() {
   const [scope, setScope] = React.useState<AcademicScopeValue>(EMPTY_ACADEMIC_SCOPE);
   const { standardId, divisionId } = scope;
   const [subjectId, setSubjectId] = React.useState('');
+  const [batchId, setBatchId] = React.useState('');
   const [selected, setSelected] = React.useState<Set<number>>(new Set());
   const [saving, setSaving] = React.useState(false);
 
@@ -31,37 +32,42 @@ export function OptionalSubjectScreen() {
     }
   }, [lookups, standardId]);
 
-  const subjectOpts = React.useMemo(() => {
-    const all = lookups?.subjects ?? [];
-    const byStd = standardId ? all.filter((s) => s.standard_id === Number(standardId)) : all;
-    const electives = byStd.filter((s) => String(s.elective_subject ?? '').toLowerCase() === 'yes' || s.elective_subject === '1');
-    return electives.length > 0 ? electives : byStd;
-  }, [lookups, standardId]);
-
-  React.useEffect(() => {
-    if (subjectOpts[0] && !subjectOpts.some((s) => String(s.id) === subjectId)) {
-      setSubjectId(String(subjectOpts[0].id));
-    }
-  }, [subjectOpts, subjectId]);
-
-  const subjectNameById = React.useMemo(
-    () => Object.fromEntries((lookups?.subjects ?? []).map((s) => [s.id, s.name])),
-    [lookups],
-  );
-
   const listQuery = useQuery({
     queryKey: ['live', 'optional-subjects', institute_id, syear, standardId, divisionId],
     queryFn: () => fetchOptionalSubjects(standardId ? Number(standardId) : undefined, divisionId ? Number(divisionId) : undefined),
     enabled: ready && !!standardId,
   });
 
-  const rows = listQuery.data ?? [];
+  const rows = listQuery.data?.data ?? [];
+  const subjectOpts = listQuery.data?.meta.electives ?? [];
+
+  React.useEffect(() => {
+    if (subjectOpts[0] && !subjectOpts.some((s) => String(s.id) === subjectId)) {
+      setSubjectId(String(subjectOpts[0].id));
+    } else if (subjectOpts.length === 0 && subjectId) {
+      setSubjectId('');
+    }
+  }, [subjectOpts, subjectId]);
+
+  const subjectNameById = React.useMemo(
+    () => Object.fromEntries(subjectOpts.map((s) => [s.id, s.name])),
+    [subjectOpts],
+  );
+
+  const batchOpts = React.useMemo(
+    () => (lookups?.batches ?? []).filter((b) => b.standard_id === Number(standardId) && (!divisionId || b.division_id === Number(divisionId))),
+    [lookups, standardId, divisionId],
+  );
+  const batchTitleById = React.useMemo(
+    () => Object.fromEntries((lookups?.batches ?? []).map((b) => [b.id, b.title])),
+    [lookups],
+  );
 
   const apply = async (mode: 'assign' | 'remove') => {
     if (selected.size === 0 || !subjectId) return;
     setSaving(true);
     try {
-      const res = await saveOptionalSubjects({ subject_id: Number(subjectId), student_ids: Array.from(selected), mode });
+      const res = await saveOptionalSubjects({ subject_id: Number(subjectId), student_ids: Array.from(selected), mode, batch_id: mode === 'assign' && batchId ? Number(batchId) : undefined });
       toast.success('Updated optional subjects', res.message);
       setSelected(new Set());
       listQuery.refetch();
@@ -75,7 +81,7 @@ export function OptionalSubjectScreen() {
   return (
     <div className="space-y-4">
       <Card className="p-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <AcademicScopeSelects
             lookups={lookups}
             value={scope}
@@ -83,7 +89,10 @@ export function OptionalSubjectScreen() {
             allLabels={{ grade: 'All sections', standard: 'All semesters', division: 'All divisions' }}
           />
           <Field label="Optional subject">
-            {(a) => <Select {...a} value={subjectId} onValueChange={setSubjectId} options={subjectOpts.map((s) => ({ value: String(s.id), label: s.name }))} />}
+            {(a) => <Select {...a} value={subjectId} onValueChange={setSubjectId} options={subjectOpts.map((s) => ({ value: String(s.id), label: s.name }))} placeholder="No elective subjects" />}
+          </Field>
+          <Field label="Batch" helper="Used for lab and tutorial attendance. Optional.">
+            {(a) => <Select {...a} value={batchId || '__none'} onValueChange={(v) => setBatchId(v === '__none' ? '' : v)} options={[{ value: '__none', label: 'No batch' }, ...batchOpts.map((b) => ({ value: String(b.id), label: b.title }))]} />}
           </Field>
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
@@ -145,6 +154,7 @@ export function OptionalSubjectScreen() {
                           r.subject_ids.map((sid) => (
                             <Badge key={sid} variant={String(sid) === subjectId ? 'info' : 'neutral'}>
                               {subjectNameById[sid] ?? `Subject #${sid}`}
+                              {r.batch_by_subject[String(sid)] ? ` · ${batchTitleById[r.batch_by_subject[String(sid)] as number] ?? 'Batch'}` : ''}
                             </Badge>
                           ))
                         )}

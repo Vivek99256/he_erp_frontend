@@ -140,7 +140,7 @@ export function InternshipRecordHubScreen(_props: CustomProps) {
     <div className="space-y-4">
       {/* Record selector bar */}
       <Card className="flex flex-wrap items-center justify-between gap-3 p-3.5">
-        <div className="min-w-[260px] flex-1 max-w-md">
+        <div className="min-w-[16.25rem] flex-1 max-w-md">
           <Select
             aria-label="Select internship record"
             value={selectedId ? String(selectedId) : ''}

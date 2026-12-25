@@ -6,7 +6,7 @@ import { Button } from './button';
 function StateShell({ icon, tone, title, description, action, className }: { icon: React.ReactNode; tone: string; title: string; description?: string; action?: React.ReactNode; className?: string }) {
   return (
     <div className={cn('flex flex-col items-center justify-center gap-3 px-6 py-12 text-center', className)}>
-      <div className={cn('flex size-[72px] items-center justify-center rounded-full', tone)}>{icon}</div>
+      <div className={cn('flex size-[4.5rem] items-center justify-center rounded-full', tone)}>{icon}</div>
       <div><h3 className="text-card-title text-navy">{title}</h3>{description && <p className="mx-auto mt-1 max-w-sm text-sm text-text-secondary">{description}</p>}</div>
       {action}
     </div>

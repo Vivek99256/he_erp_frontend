@@ -8,7 +8,7 @@ export function CodeBlock({ code }: { code: string }) {
   const [copied, setCopied] = React.useState(false);
   return (
     <div className="relative">
-      <pre className="overflow-x-auto rounded-control bg-navy p-4 pr-12 text-[12.5px] leading-6 text-[#DCE7FB]"><code>{code}</code></pre>
+      <pre className="overflow-x-auto rounded-control bg-navy p-4 pr-12 text-[0.7812rem] leading-6 text-[#DCE7FB]"><code>{code}</code></pre>
       <Button variant="ghost" size="icon-sm" aria-label="Copy code" className="absolute right-2 top-2 text-sky hover:bg-white/10 hover:text-white" onClick={() => { navigator.clipboard?.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? <Check /> : <Copy />}</Button>
     </div>
   );
