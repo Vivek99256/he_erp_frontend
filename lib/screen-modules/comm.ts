@@ -1,4 +1,6 @@
 /** Communication, mobile apps, consent and parent meetings: legacy menu link -> operation id, and the API paths the browser proxy lets through. */
+import { type AllowedRoute } from './allowed';
+
 export const links: Record<string, string> = {
   'circular.index': 'comm.circular',
   'send_sms_parents.index': 'comm.smsParents',
@@ -17,11 +19,37 @@ export const links: Record<string, string> = {
   'lo_indicator.index': 'comm.poIndicators',
 };
 
-export const allowed: RegExp[] = [
-  /^comm\/(circulars|exam-schedules|gallery|calendar|leave-applications|about-us|indicators)(\/\d+)?(\/file)?$/,
-  /^comm\/indicators\/(subjects|chapters|outcomes)$/,
-  /^comm\/sms\/(parents|staff)(\/(setup|students|list))?$/,
-  /^comm\/sms\/report$/,
-  /^comm\/consents(\/(students|removable|delete|report))?$/,
-  /^comm\/ptm\/(slots(\/\d+)?|attendance)$/,
+export const allowed: AllowedRoute[] = [
+  { pattern: /^comm\/circulars$/, methods: ['GET', 'POST'] },
+  { pattern: /^comm\/circulars\/\d+$/, methods: ['DELETE'] },
+  { pattern: /^comm\/circulars\/\d+\/file$/, methods: ['GET'] },
+  { pattern: /^comm\/exam-schedules$/, methods: ['GET', 'POST'] },
+  { pattern: /^comm\/exam-schedules\/\d+$/, methods: ['DELETE'] },
+  { pattern: /^comm\/exam-schedules\/\d+\/file$/, methods: ['GET'] },
+  { pattern: /^comm\/gallery$/, methods: ['GET', 'POST'] },
+  { pattern: /^comm\/gallery\/\d+$/, methods: ['PUT', 'DELETE'] },
+  { pattern: /^comm\/gallery\/\d+\/file$/, methods: ['GET'] },
+  { pattern: /^comm\/calendar$/, methods: ['GET', 'POST'] },
+  { pattern: /^comm\/calendar\/\d+$/, methods: ['PUT', 'DELETE'] },
+  { pattern: /^comm\/leave-applications$/, methods: ['GET'] },
+  { pattern: /^comm\/leave-applications\/\d+$/, methods: ['PUT'] },
+  { pattern: /^comm\/leave-applications\/\d+\/file$/, methods: ['GET'] },
+  { pattern: /^comm\/about-us$/, methods: ['GET', 'POST'] },
+  { pattern: /^comm\/about-us\/\d+$/, methods: ['PUT', 'DELETE'] },
+  { pattern: /^comm\/indicators$/, methods: ['GET', 'POST'] },
+  { pattern: /^comm\/indicators\/(subjects|chapters|outcomes)$/, methods: ['GET'] },
+  { pattern: /^comm\/indicators\/\d+$/, methods: ['PUT', 'DELETE'] },
+  { pattern: /^comm\/sms\/parents\/(setup|students)$/, methods: ['GET'] },
+  { pattern: /^comm\/sms\/parents$/, methods: ['POST'] },
+  { pattern: /^comm\/sms\/staff\/(setup|list)$/, methods: ['GET'] },
+  { pattern: /^comm\/sms\/staff$/, methods: ['POST'] },
+  { pattern: /^comm\/sms\/report$/, methods: ['GET'] },
+  { pattern: /^comm\/consents\/students$/, methods: ['GET'] },
+  { pattern: /^comm\/consents$/, methods: ['POST'] },
+  { pattern: /^comm\/consents\/removable$/, methods: ['GET'] },
+  { pattern: /^comm\/consents\/delete$/, methods: ['POST'] },
+  { pattern: /^comm\/consents\/report$/, methods: ['GET'] },
+  { pattern: /^comm\/ptm\/slots$/, methods: ['GET', 'POST'] },
+  { pattern: /^comm\/ptm\/slots\/\d+$/, methods: ['PUT', 'DELETE'] },
+  { pattern: /^comm\/ptm\/attendance$/, methods: ['GET', 'POST'] },
 ];
