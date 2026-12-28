@@ -1,7 +1,7 @@
 'use client';
 import * as React from 'react';
 import Link from 'next/link';
-import { Activity, Bell, BookOpen, Building2, CalendarRange, ChevronDown, ClipboardList, GraduationCap, KeyRound, Languages, LayoutDashboard, LayoutGrid, LogOut, MonitorSmartphone, Moon, Network, Rocket, Search, ShieldCheck, Smartphone, Sun, Table2, UserCircle2, UserCog } from 'lucide-react';
+import { Activity, Bell, BookOpen, Building2, CalendarRange, ChevronDown, ClipboardList, GraduationCap, KeyRound, Languages, LayoutDashboard, LayoutGrid, LogOut, MonitorSmartphone, Moon, Network, Rocket, Search, ShieldCheck, Smartphone, Sparkles, Sun, Table2, UserCircle2, UserCog } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { ChangePasswordDialog } from './change-password-dialog';
@@ -13,6 +13,7 @@ import { Tooltip } from '@/components/ui/tooltip';
 import { useMenu } from '@/hooks/use-menu';
 import { useSession } from '@/hooks/use-session';
 import { useUIStore } from '@/stores/ui-store';
+import { useAssistantStore } from '@/stores/assistant-store';
 import { roleLabels } from '@/config/permissions';
 import { toast } from '@/stores/toast-store';
 import { termsForScope } from '@/lib/years';
@@ -136,6 +137,11 @@ export function AppHeader() {
             <Search className="size-4" aria-hidden /><span className="flex-1 text-left">Search menus...</span><kbd className="rounded border border-border bg-surface px-1.5 py-0.5 text-[0.6875rem]">Ctrl K</kbd>
           </button>
           <Tooltip content="Search (Ctrl+K)"><Button variant="ghost" size="icon" className="lg:hidden" aria-label="Search menus" onClick={() => setPalette(true)}><Search className="!size-[1.125rem]" /></Button></Tooltip>
+          <Tooltip content="ERP Assistant (Ctrl+J)">
+            <button type="button" onClick={() => useAssistantStore.getState().setOpen(true)} aria-label="Open ERP Assistant" aria-haspopup="dialog" className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-primary px-2.5 text-[0.8125rem] font-semibold text-primary-foreground transition-colors duration-btn hover:bg-primary-hover sm:px-3">
+              <Sparkles className="size-4" aria-hidden /><span className="hidden sm:inline">Ask AI</span>
+            </button>
+          </Tooltip>
           <Tooltip content="Light / dark mode"><Button variant="ghost" size="icon" aria-label="Switch between light and dark mode" onClick={toggleTheme}><Moon className="!size-[1.125rem] dark:hidden" /><Sun className="hidden !size-[1.125rem] dark:block" /></Button></Tooltip>
           <Popover>
             <PopoverTrigger asChild><Button variant="ghost" size="icon" aria-label="Notifications"><Bell className="!size-[1.125rem]" /></Button></PopoverTrigger>

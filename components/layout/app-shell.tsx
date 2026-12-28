@@ -10,6 +10,7 @@ import { CommandPalette } from '@/components/navigation/command-palette';
 import { Button } from '@/components/ui/button';
 import { GroupBanner } from './group-banner';
 import { SessionSync } from './session-sync';
+import { AssistantScreen } from '@/components/assistant/assistant-screen';
 import { useSession } from '@/hooks/use-session';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useUIStore } from '@/stores/ui-store';
@@ -46,6 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </footer>
       <SessionSync />
       <CommandPalette />
+      <AssistantScreen />
     </div>
   );
 }
