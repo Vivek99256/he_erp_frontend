@@ -1,3 +1,4 @@
+import { liveDelete, liveGet, livePut } from '@/lib/api/live';
 export interface AssistantMessage { role: 'user' | 'assistant'; content: string }
 
 /** The institute, year and term chosen in the header, so figures are for what the user is looking at. */
@@ -28,3 +29,10 @@ export async function askAssistant(messages: AssistantMessage[], signal: AbortSi
   }
   if (!reply) throw new Error('The assistant sent an empty reply. Please try again.');
 }
+
+/** Chat history kept on the server, so it outlives a refresh, a logout or a change of computer. */
+export interface SavedChat { id: string; title: string; messages: AssistantMessage[]; updatedAt: number }
+
+export const listChats = () => liveGet<{ data: SavedChat[] }>('assistant/chats').then((r) => r.data);
+export const saveChat = ({ id, title, messages, updatedAt }: SavedChat) => livePut(`assistant/chats/${id}`, { title, messages, updatedAt });
+export const deleteChat = (id: string) => liveDelete(`assistant/chats/${id}`);

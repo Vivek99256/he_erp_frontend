@@ -19,6 +19,8 @@ import * as formBuilderModule from '@/lib/screen-modules/formbuilder';
 export const dynamic = 'force-dynamic';
 const ALLOWED: AllowedRoute[] = [
   { pattern: /^dashboard\/(summary|boxes)$/, methods: ['GET'] },
+  { pattern: /^assistant\/chats$/, methods: ['GET'] },
+  { pattern: /^assistant\/chats\/[a-z0-9-]{6,40}$/, methods: ['PUT', 'DELETE'] },
   { pattern: /^group\/overview$/, methods: ['GET'] },
   { pattern: /^lookups\/(labels|academics)$/, methods: ['GET'] },
   { pattern: /^manage-institute$/, methods: ['GET'] },
