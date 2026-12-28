@@ -56,6 +56,8 @@ interface LiveStudentRow {
   state: string | null;
   pincode: number | null;
   status: 'Active' | 'Inactive';
+  end_date: string | null;
+  inactive_remarks: string | null;
 }
 
 interface SearchFilters extends AcademicScopeValue {
@@ -390,6 +392,11 @@ function EditStudentDialog({
     address: row.address ?? '',
     city: row.city ?? '',
   });
+  const stored = { status: row.status, end_date: row.end_date?.slice(0, 10) ?? '', remarks: row.inactive_remarks ?? '' };
+  const [leaving, setLeaving] = React.useState(stored);
+  // local date, not UTC: before 05:30 in India toISOString() still gives yesterday
+  const today = new Date().toLocaleDateString('en-CA');
+  const inactive = leaving.status === 'Inactive';
   const [saving, setSaving] = React.useState(false);
 
   const divOpts = React.useMemo(
@@ -407,6 +414,8 @@ function EditStudentDialog({
         division_id: Number(form.division_id),
         roll_no: form.roll_no ? Number(form.roll_no) : null,
         house_id: form.house_id ? Number(form.house_id) : null,
+        // sent only when changed, so an ordinary edit leaves the enrolment's date and remarks as they are
+        ...(JSON.stringify(leaving) === JSON.stringify(stored) ? {} : leaving),
       });
       toast.success('Student updated', `${form.first_name} ${form.last_name} saved`);
       onSaved();
@@ -449,6 +458,27 @@ function EditStudentDialog({
             <Field label="City">{(a) => <Input {...a} value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))} />}</Field>
           </div>
           <Field label="Address">{(a) => <Input {...a} value={form.address} onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))} />}</Field>
+          <div className="grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-3">
+            <Field label="Status" required>
+              {(a) => (
+                <Select
+                  {...a}
+                  value={leaving.status}
+                  onValueChange={(v) => setLeaving((l) => (v === 'Inactive' ? { ...l, status: 'Inactive', end_date: l.end_date || today } : { ...stored, status: 'Active' }))}
+                  options={[{ value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' }]}
+                />
+              )}
+            </Field>
+            {inactive && (
+              <>
+                <Field label="Leaving date" required>{(a) => <Input {...a} type="date" required max={today} value={leaving.end_date} onChange={(e) => setLeaving((l) => ({ ...l, end_date: e.target.value }))} />}</Field>
+                <Field label="Reason">{(a) => <Input {...a} maxLength={200} value={leaving.remarks} onChange={(e) => setLeaving((l) => ({ ...l, remarks: e.target.value }))} />}</Field>
+              </>
+            )}
+          </div>
+          {inactive && row.status === 'Active' && (
+            <p className="text-support text-text-secondary">Collect pending fees and issue the leaving certificate first. An inactive student no longer shows on those screens.</p>
+          )}
           <div className="flex justify-end gap-2 border-t border-border pt-4">
             <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
             <Button type="submit" loading={saving}>Save changes</Button>
