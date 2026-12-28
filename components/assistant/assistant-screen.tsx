@@ -36,9 +36,10 @@ const withBold = (text: string) => text.split(/\*\*([^*\n]+)\*\*/g).map((part, i
 
 /** Full-screen chat: history sidebar, centred conversation and composer, in the design-system colours (which also cover dark mode). */
 export function AssistantScreen() {
-  const { open, setOpen, chats, activeId, pendingId, select, remove, send, regenerate, stop } = useAssistantStore();
+  const { open, setOpen, chats, activeId, pendingId, select, remove, send, regenerate, stop, sync } = useAssistantStore();
   const user = useSession().data?.user;
   const owner = user?.id ?? '';
+  React.useEffect(() => { if (open && owner) void sync(owner); }, [open, owner, sync]);
   const live = useLive();
   const scope = live.ready ? { institute_id: String(live.institute_id), syear: String(live.syear), term_id: String(live.term_id) } : undefined;
   const [draft, setDraft] = React.useState('');
