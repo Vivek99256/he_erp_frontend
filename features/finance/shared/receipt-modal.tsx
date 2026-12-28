@@ -5,6 +5,17 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import type { FeeReceiptPrintData } from '@/services/fees';
 
+/** Removes anything that could run before the backend-supplied receipt HTML is rendered or printed. */
+function safeHtml(html: string) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script,iframe,object,embed,form,input,button,link,meta,base,svg,math').forEach((n) => n.remove());
+  doc.body.querySelectorAll('*').forEach((el) => Array.from(el.attributes).forEach((a) => {
+    const value = a.value.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+    if (a.name.startsWith('on') || /^(javascript|vbscript|data:text)/.test(value)) el.removeAttribute(a.name);
+  }));
+  return doc.body.innerHTML;
+}
+
 /** Exact legacy Fee Receipt format (matching college_fees_collect_controller.php). */
 export function LegacyFeeReceiptModal({
   receipt,
@@ -20,7 +31,7 @@ export function LegacyFeeReceiptModal({
 
   const handlePrint = () => {
     if (!receipt) return;
-    const html = receipt.receipt_html || receiptRef.current?.innerHTML;
+    const html = receipt.receipt_html ? safeHtml(receipt.receipt_html) : receiptRef.current?.innerHTML;
     if (!html) return;
     const frame = document.createElement('iframe');
     frame.style.position = 'fixed';
@@ -67,7 +78,7 @@ export function LegacyFeeReceiptModal({
             {receipt.receipt_html ? (
               <div className="theme-paper overflow-x-auto bg-white p-2">
                 {receipt.receipt_css && <style dangerouslySetInnerHTML={{ __html: receipt.receipt_css }} />}
-                <div ref={receiptRef} dangerouslySetInnerHTML={{ __html: receipt.receipt_html }} />
+                <div ref={receiptRef} dangerouslySetInnerHTML={{ __html: safeHtml(receipt.receipt_html) }} />
               </div>
             ) : (
               <div ref={receiptRef} className="theme-paper rounded-control border-2 border-navy/30 bg-white p-5 text-[0.8125rem] text-foreground">

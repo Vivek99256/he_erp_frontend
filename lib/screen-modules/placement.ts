@@ -1,4 +1,6 @@
 /** Placement (staff screens): legacy menu link -> operation id, and the API paths the browser proxy lets through. */
+import { type AllowedRoute } from './allowed';
+
 export const links: Record<string, string> = {
   'placement.dashboard': 'placement.dashboard',
   'placement.companies.index': 'placement.companies',
@@ -20,17 +22,82 @@ export const links: Record<string, string> = {
   'placement.announcements.index': 'placement.announcements',
   'placement.outcomes.index': 'placement.outcomes',
 };
-export const allowed: RegExp[] = [
-  /^placement\/(masters|seasons|templates|coordinators|policies|eligibility-templates|announcements|outcomes)(\/(data|\d+(\/edit)?))?$/,
-  /^placement\/policies\/\d+\/approve$/,
-  /^placement\/companies(\/(data|create|\d+(\/(edit|status|feedback|portal-link|contacts(\/\d+)?|communications(\/\d+\/done)?))?))?$/,
-  /^placement\/drives(\/(data|create|\d+(\/(edit|status|recompute|portal-link|rounds|eligible-data|applicants-data|applicants-export|applicants\/(status|override)|roles(\/\d+)?|eligibility(\/\d+)?))?))?$/,
-  /^placement\/rounds\/\d+(\/(seed|save|publish|notify|slots(\/(auto|\d+))?))?$/,
-  /^placement\/verification(\/(data|\d+))?$/,
-  /^placement\/offers(\/(data|create|\d+(\/(status|verify))?))?$/,
-  /^placement\/training(\/(data|create|\d+(\/(edit|assign|save))?))?$/,
-  /^placement\/(resume-reviews|requirements)(\/(data|\d+))?$/,
-  /^placement\/notifications(\/(data|send|\d+\/resend))?$/,
-  /^placement\/(settings(\/audit-data)?|dashboard)$/,
-  /^placement\/reports(\/[a-z_]+(\/(data|export\/(excel|pdf)))?)?$/,
+
+const configDriven = '(masters|seasons|templates|coordinators|policies|eligibility-templates|announcements|outcomes)';
+
+export const allowed: AllowedRoute[] = [
+  { pattern: new RegExp(`^placement\\/${configDriven}$`), methods: ['GET', 'POST'] },
+  { pattern: new RegExp(`^placement\\/${configDriven}\\/data$`), methods: ['GET'] },
+  { pattern: new RegExp(`^placement\\/${configDriven}\\/\\d+\\/edit$`), methods: ['GET'] },
+  { pattern: new RegExp(`^placement\\/${configDriven}\\/\\d+$`), methods: ['PUT', 'DELETE'] },
+  { pattern: /^placement\/policies\/\d+\/approve$/, methods: ['POST'] },
+
+  { pattern: /^placement\/companies$/, methods: ['GET', 'POST'] },
+  { pattern: /^placement\/companies\/data$/, methods: ['GET'] },
+  { pattern: /^placement\/companies\/create$/, methods: ['GET'] },
+  { pattern: /^placement\/companies\/\d+$/, methods: ['GET', 'PUT', 'DELETE'] },
+  { pattern: /^placement\/companies\/\d+\/edit$/, methods: ['GET'] },
+  { pattern: /^placement\/companies\/\d+\/(status|feedback|portal-link)$/, methods: ['POST'] },
+  { pattern: /^placement\/companies\/\d+\/contacts$/, methods: ['POST'] },
+  { pattern: /^placement\/companies\/\d+\/contacts\/\d+$/, methods: ['DELETE'] },
+  { pattern: /^placement\/companies\/\d+\/communications$/, methods: ['POST'] },
+  { pattern: /^placement\/companies\/\d+\/communications\/\d+\/done$/, methods: ['POST'] },
+
+  { pattern: /^placement\/drives$/, methods: ['GET', 'POST'] },
+  { pattern: /^placement\/drives\/data$/, methods: ['GET'] },
+  { pattern: /^placement\/drives\/create$/, methods: ['GET'] },
+  { pattern: /^placement\/drives\/\d+$/, methods: ['GET', 'PUT', 'DELETE'] },
+  { pattern: /^placement\/drives\/\d+\/edit$/, methods: ['GET'] },
+  { pattern: /^placement\/drives\/\d+\/(status|recompute|portal-link)$/, methods: ['POST'] },
+  { pattern: /^placement\/drives\/\d+\/rounds$/, methods: ['GET', 'POST'] },
+  { pattern: /^placement\/drives\/\d+\/(eligible-data|applicants-data|applicants-export)$/, methods: ['GET'] },
+  { pattern: /^placement\/drives\/\d+\/applicants\/(status|override)$/, methods: ['POST'] },
+  { pattern: /^placement\/drives\/\d+\/roles$/, methods: ['POST'] },
+  { pattern: /^placement\/drives\/\d+\/roles\/\d+$/, methods: ['DELETE'] },
+  { pattern: /^placement\/drives\/\d+\/eligibility$/, methods: ['POST'] },
+  { pattern: /^placement\/drives\/\d+\/eligibility\/\d+$/, methods: ['DELETE'] },
+
+  { pattern: /^placement\/rounds\/\d+$/, methods: ['GET', 'DELETE'] },
+  { pattern: /^placement\/rounds\/\d+\/(seed|save|publish|notify|slots|slots\/auto)$/, methods: ['POST'] },
+  { pattern: /^placement\/rounds\/\d+\/slots\/\d+$/, methods: ['DELETE'] },
+
+  { pattern: /^placement\/verification$/, methods: ['GET'] },
+  { pattern: /^placement\/verification\/data$/, methods: ['GET'] },
+  { pattern: /^placement\/verification\/\d+$/, methods: ['GET', 'POST'] },
+
+  { pattern: /^placement\/offers$/, methods: ['GET', 'POST'] },
+  { pattern: /^placement\/offers\/data$/, methods: ['GET'] },
+  { pattern: /^placement\/offers\/create$/, methods: ['GET'] },
+  { pattern: /^placement\/offers\/\d+$/, methods: ['GET'] },
+  { pattern: /^placement\/offers\/\d+\/(status|verify)$/, methods: ['POST'] },
+
+  { pattern: /^placement\/training$/, methods: ['GET', 'POST'] },
+  { pattern: /^placement\/training\/data$/, methods: ['GET'] },
+  { pattern: /^placement\/training\/create$/, methods: ['GET'] },
+  { pattern: /^placement\/training\/\d+$/, methods: ['GET', 'PUT', 'DELETE'] },
+  { pattern: /^placement\/training\/\d+\/edit$/, methods: ['GET'] },
+  { pattern: /^placement\/training\/\d+\/(assign|save)$/, methods: ['POST'] },
+
+  { pattern: /^placement\/resume-reviews$/, methods: ['GET'] },
+  { pattern: /^placement\/resume-reviews\/data$/, methods: ['GET'] },
+  { pattern: /^placement\/resume-reviews\/\d+$/, methods: ['GET', 'POST'] },
+
+  { pattern: /^placement\/requirements$/, methods: ['GET'] },
+  { pattern: /^placement\/requirements\/data$/, methods: ['GET'] },
+  { pattern: /^placement\/requirements\/\d+$/, methods: ['POST'] },
+
+  { pattern: /^placement\/notifications$/, methods: ['GET'] },
+  { pattern: /^placement\/notifications\/data$/, methods: ['GET'] },
+  { pattern: /^placement\/notifications\/send$/, methods: ['POST'] },
+  { pattern: /^placement\/notifications\/\d+\/resend$/, methods: ['POST'] },
+
+  { pattern: /^placement\/settings$/, methods: ['GET', 'POST'] },
+  { pattern: /^placement\/settings\/audit-data$/, methods: ['GET'] },
+
+  { pattern: /^placement\/dashboard$/, methods: ['GET'] },
+
+  { pattern: /^placement\/reports$/, methods: ['GET'] },
+  { pattern: /^placement\/reports\/[a-z_]+$/, methods: ['GET'] },
+  { pattern: /^placement\/reports\/[a-z_]+\/data$/, methods: ['GET'] },
+  { pattern: /^placement\/reports\/[a-z_]+\/export\/(excel|pdf)$/, methods: ['GET'] },
 ];

@@ -1,5 +1,7 @@
 /** PBAS and HRMS appraisal: legacy menu link -> operation id, and the API paths the browser proxy lets through. */
 // The HRMS appraisal pages (teaching_process.index etc.) and Employee Investment are Custom module pages: left unmapped on purpose.
+import { type AllowedRoute } from './allowed';
+
 export const links: Record<string, string> = {
   'pbas.profile.index': 'pbas.profile',
   'pbas.lectures.index': 'pbas.lectures',
@@ -24,7 +26,23 @@ export const links: Record<string, string> = {
   'form16.index': 'pbas.form16',
   'import-leave': 'pbas.leaveImport',
 };
-export const allowed: RegExp[] = [
-  /^pbas\/(profile|report(\/\d+)?|hod(\/(lock|comments))?|principal(\/acr)?|entries\/[a-z-]+(\/\d+)?)$/,
-  /^pbas\/(form16(\/(lookups|employees))?|leave-import(\/preview)?|institute|departments(\/\d+(\/staff)?)?|compliance(\/\d+)?)$/,
+export const allowed: AllowedRoute[] = [
+  { pattern: /^pbas\/profile$/, methods: ['GET', 'POST'] },
+  { pattern: /^pbas\/report$/, methods: ['GET'] },
+  { pattern: /^pbas\/report\/\d+$/, methods: ['GET'] },
+  { pattern: /^pbas\/hod$/, methods: ['GET'] },
+  { pattern: /^pbas\/hod\/(lock|comments)$/, methods: ['POST'] },
+  { pattern: /^pbas\/principal$/, methods: ['GET'] },
+  { pattern: /^pbas\/principal\/acr$/, methods: ['POST'] },
+  { pattern: /^pbas\/entries\/[a-z-]+$/, methods: ['GET', 'POST'] },
+  { pattern: /^pbas\/entries\/[a-z-]+\/\d+$/, methods: ['DELETE'] },
+  { pattern: /^pbas\/form16(\/(lookups|employees))?$/, methods: ['GET'] },
+  { pattern: /^pbas\/leave-import$/, methods: ['GET', 'POST'] },
+  { pattern: /^pbas\/leave-import\/preview$/, methods: ['POST'] },
+  { pattern: /^pbas\/institute$/, methods: ['GET', 'POST'] },
+  { pattern: /^pbas\/departments$/, methods: ['GET', 'POST'] },
+  { pattern: /^pbas\/departments\/\d+$/, methods: ['PUT', 'DELETE'] },
+  { pattern: /^pbas\/departments\/\d+\/staff$/, methods: ['GET'] },
+  { pattern: /^pbas\/compliance$/, methods: ['GET', 'POST'] },
+  { pattern: /^pbas\/compliance\/\d+$/, methods: ['PUT', 'DELETE'] },
 ];

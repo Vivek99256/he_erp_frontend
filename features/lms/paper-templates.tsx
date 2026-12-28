@@ -25,6 +25,17 @@ import { YES_NO } from './common';
 const KEYS = ['lms-paper-templates'];
 const PLACEHOLDERS = '{{institute_name}}, {{paper_name}}, {{semester}}, {{subject}}, {{total_marks}}, {{time}}';
 
+/** Removes anything that could run before a question/option's stored HTML is rendered inline in the paper. */
+function safeHtml(html: string) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script,iframe,object,embed,form,input,button,link,meta,base,svg,math,style').forEach((n) => n.remove());
+  doc.body.querySelectorAll('*').forEach((el) => Array.from(el.attributes).forEach((a) => {
+    const value = a.value.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+    if (a.name.startsWith('on') || /^(javascript|vbscript|data:text)/.test(value)) el.removeAttribute(a.name);
+  }));
+  return doc.body.innerHTML;
+}
+
 /** The sheet carries its own styles so the preview and the printed page look the same. */
 const SHEET_CSS = `
 .qp{color:#111;background:#fff;line-height:1.45}
@@ -119,10 +130,10 @@ function Sheet({ paper, layout, innerRef }: { paper: PrintPaper; layout: PaperLa
               <div key={q.id} className="qp-q">
                 <strong>Q.{n}</strong>
                 <div className="qp-body">
-                  <div dangerouslySetInnerHTML={{ __html: q.html }} />
+                  <div dangerouslySetInnerHTML={{ __html: safeHtml(q.html) }} />
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {q.figures.map((src, k) => <img key={k} src={src} alt={`Figure for question ${n}`} />)}
-                  {q.options.length > 0 && <div className="qp-options">{q.options.map((o, k) => <div key={k} style={{ display: 'flex', gap: '.4em' }}><span>({String.fromCharCode(97 + (k % 26))})</span><span dangerouslySetInnerHTML={{ __html: o }} /></div>)}</div>}
+                  {q.options.length > 0 && <div className="qp-options">{q.options.map((o, k) => <div key={k} style={{ display: 'flex', gap: '.4em' }}><span>({String.fromCharCode(97 + (k % 26))})</span><span dangerouslySetInnerHTML={{ __html: safeHtml(o) }} /></div>)}</div>}
                   {q.options.length === 0 && Array.from({ length: layout.answer_lines }, (_, k) => <div key={k} className="qp-line" />)}
                 </div>
                 {layout.show_marks && <span className="qp-marks">[{q.points}]</span>}
