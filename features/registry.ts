@@ -1,9 +1,18 @@
 import type { ScreenMap } from '@/features/engine/types';
 import { overviewScreens } from './overview/screens';
+import { competencyScreens } from './competency/screens';
+import { talentScreens } from './talent/screens';
+import { staffLmsScreens } from './staff-lms/screens';
+import { expenseScreens } from './expenses/screens';
+import { workScreens } from './work/screens';
+import { recordScreens } from './records/screens';
+import { salesScreens } from './sales/screens';
+import { toolScreens } from './tools/screens';
+import { hrScreens } from './hr/screens';
 import { academicsScreens } from './academics/screens';
 import { examinationScreens } from './examination/screens';
 import { financeScreens } from './finance/screens';
-import { hrScreens } from './hr/screens';
+import { hritScreens } from './hr/hrit-screens';
 import { campusScreens } from './campus/screens';
 import { careerScreens } from './career/screens';
 import { learningScreens } from './learning/screens';
@@ -42,5 +51,5 @@ import { formBuilderScreens } from './modules/formbuilder/screens';
 export const screens: ScreenMap = {
   ...overviewScreens, ...academicsScreens, ...examinationScreens, ...financeScreens, ...hrScreens, ...campusScreens,
   ...careerScreens, ...internshipScreens, ...transportScreens, ...hostelScreens, ...libraryScreens, ...reportScreens, ...hrmsLiveScreens, ...examLiveScreens, ...obeLiveScreens, ...depositLiveScreens, ...timetableLiveScreens, ...inventoryLiveScreens, ...lmsLiveScreens, ...officeLiveScreens, ...academicMastersLiveScreens, ...admissionScreens, ...learningScreens, ...qualityScreens, ...administrationScreens, ...platformScreens,
-  ...pbasScreens, ...commScreens, ...adminScreens, ...peopleScreens, ...setupScreens, ...placementScreens, ...deskScreens, ...formBuilderScreens,
+  ...pbasScreens, ...commScreens, ...adminScreens, ...peopleScreens, ...setupScreens, ...placementScreens, ...deskScreens, ...formBuilderScreens, ...competencyScreens, ...talentScreens, ...staffLmsScreens, ...expenseScreens, ...workScreens, ...recordScreens, ...salesScreens, ...toolScreens, ...hritScreens,
 };
