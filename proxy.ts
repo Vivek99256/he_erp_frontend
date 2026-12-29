@@ -8,7 +8,8 @@ const is = (pathname: string, pages: string[]) => pages.some((p) => pathname ===
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const signedIn = req.cookies.has('erp-session');
-  if (!signedIn && !is(pathname, [...BEFORE_SIGN_IN, '/reset-password'])) {
+  // the careers page of an institute is for the public: signed in or not, it is shown as it is
+  if (!signedIn && !is(pathname, [...BEFORE_SIGN_IN, '/reset-password', '/careers'])) {
     const url = req.nextUrl.clone(); url.pathname = '/login'; url.search = `?next=${encodeURIComponent(pathname)}`;
     return NextResponse.redirect(url);
   }
