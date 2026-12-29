@@ -58,9 +58,9 @@ function ChapterRow({ chapter }: { chapter: CurriculumChapter }) {
 }
 
 export function CourseCurriculum({ course, planMenu }: { course: Course; planMenu?: number }) {
-  const { ready } = useLive();
+  const { ready, syear } = useLive();
   const key = { standard_id: course.standard_id, subject_id: course.subject_id };
-  const q = useQuery({ queryKey: ['live', 'lms-course-curriculum', key], queryFn: () => fetchCourseCurriculum(key), enabled: ready });
+  const q = useQuery({ queryKey: ['live', 'lms-course-curriculum', syear, key], queryFn: () => fetchCourseCurriculum(key), enabled: ready });
   // writing units and outcomes needs the Curriculum Plan menu
   const plans = useQuery({ queryKey: ['live', 'lms-curricula', key], queryFn: () => fetchCurricula(key), enabled: ready && !!planMenu });
   const [manage, setManage] = React.useState<CurriculumRow | null>(null);
