@@ -10,6 +10,7 @@ import * as setupModule from '@/lib/screen-modules/setup';
 import * as placementModule from '@/lib/screen-modules/placement';
 import * as deskModule from '@/lib/screen-modules/desk';
 import * as formBuilderModule from '@/lib/screen-modules/formbuilder';
+import { forwardDocument, isDocumentPath } from '@/lib/documents-proxy';
 
 /**
  * Proxy to Laravel /api/v1 for the browser. Only allow-listed endpoints pass, and only for the HTTP method(s)
@@ -654,6 +655,11 @@ async function forward(req: Request, ctx: { params: Promise<{ path: string[] }> 
     return NextResponse.json({ error: { code: 'not_found', message: 'Unknown endpoint.' } }, { status: 404 });
   }
   const path = segments.join('/');
+  if (isDocumentPath(path)) {
+    const authToken = (await cookies()).get(TOKEN_COOKIE)?.value;
+    if (!authToken) return NextResponse.json({ status: 0, message: 'Sign in required.' }, { status: 401 });
+    return forwardDocument(req, path, authToken);
+  }
   if (!ALLOWED.some((e) => e.pattern.test(path) && e.methods.includes(method))) return NextResponse.json({ error: { code: 'not_found', message: 'Unknown endpoint.' } }, { status: 404 });
   const token = (await cookies()).get(TOKEN_COOKIE)?.value;
   if (!token) return NextResponse.json({ error: { code: 'unauthenticated', message: 'Sign in required.' } }, { status: 401 });

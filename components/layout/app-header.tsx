@@ -23,6 +23,7 @@ import type { RoleId } from '@/types';
 /** Account menu of the old ERP (profile name at the top right). `href` is set once the page exists in the new web; the rest show as "Soon". Only the Admin profile gets the tools, as in the old ERP. */
 const ACCOUNT_LINKS: { label: string; icon: React.ComponentType; href?: string; action?: 'password'; admin?: boolean; superAdmin?: boolean }[] = [
   { label: 'Change password', icon: KeyRound, action: 'password' },
+  { label: 'Document Library', icon: BookOpen, href: '/documents', admin: true },
   { label: 'Dashboard setting', icon: LayoutDashboard, href: '/account/dashboard', admin: true },
   { label: 'Device check', icon: MonitorSmartphone, href: '/account/device-check', admin: true },
   { label: 'ERP status', icon: Activity, href: '/account/erp-status', admin: true },

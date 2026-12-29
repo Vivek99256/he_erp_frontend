@@ -11,6 +11,13 @@ const config: Config = {
     extend: {
       colors: {
         navy: c('navy'),
+        // Names used by the document screens ported from LMS-K12, mapped to the HE theme.
+        card: c('surface'),
+        popover: c('surface'),
+        muted: { DEFAULT: c('primary-soft'), foreground: c('text-muted') },
+        accent: { DEFAULT: c('primary-soft'), foreground: c('foreground') },
+        secondary: { DEFAULT: c('primary-soft'), foreground: c('foreground') },
+        destructive: c('danger'),
         background: c('background'),
         surface: c('surface'),
         border: c('border'),
