@@ -81,6 +81,7 @@ export const liveScreens: Record<string, string> = {
   'batch_master.index': 'academicMasters.batches',
   'classteacher.index': 'academicMasters.classTeachers',
   'division_capacity_master.index': 'academicMasters.planner',
+  'syllabus_import.index': 'academicMasters.syllabusImport',
   room_report: 'hostel.report',
   // Timetable
   'period_master.index': 'ttLive.periods',

@@ -16,6 +16,7 @@ import { toast } from '@/features/documents/components/result/toast';
 import { IdmsApi, ApiError, type DocumentItem, type DocumentWarning } from '../_lib/idms-api';
 import { QuestionPapersApi, type DocumentKind } from '../_lib/question-papers-api';
 import { DOCUMENT_KINDS, DocumentTypePicker } from './document-type-picker';
+import { SyllabusUploadPanel } from './syllabus-upload-panel';
 import {
   collectFromDrop,
   collectFromInput,
@@ -30,6 +31,8 @@ interface UploadModalProps {
   onFinished: (result: { published: number; failed: number }) => void;
   /** Opens the Question papers tab, where background extraction can be followed. */
   onOpenQuestionPapers?: () => void;
+  /** Colleges only: opens a teaching scheme uploaded from this popup. Not given to schools. */
+  onOpenSyllabus?: (documentId: number) => void;
 }
 
 type ItemStatus = 'queued' | 'uploading' | 'processing' | 'publishing' | 'published' | 'failed' | 'duplicate';
@@ -140,7 +143,8 @@ function warningText(w: DocumentWarning): string {
   return typeof w === 'string' ? w : w.message || w.type || '';
 }
 
-export function UploadReviewModal({ isOpen, onClose, onFinished, onOpenQuestionPapers }: UploadModalProps) {
+export function UploadReviewModal({ isOpen, onClose, onFinished, onOpenQuestionPapers, onOpenSyllabus }: UploadModalProps) {
+  const [syllabus, setSyllabus] = useState(false);
   const [items, setItems] = useState<QueueItem[]>([]);
   // The choice made for "all files"; files added afterwards start with it.
   const [defaultKind, setDefaultKind] = useState<DocumentKind | null>(null);
@@ -577,6 +581,7 @@ export function UploadReviewModal({ isOpen, onClose, onFinished, onOpenQuestionP
     }
     if (started) onFinishedRef.current({ published: publishedCount, failed: failedCount });
     resetAll();
+    setSyllabus(false);
     onClose();
   };
 
@@ -619,7 +624,21 @@ export function UploadReviewModal({ isOpen, onClose, onFinished, onOpenQuestionP
           <X className="h-5 w-5" />
         </button>
 
-        {!started && (
+        {!started && onOpenSyllabus && items.length === 0 && (
+          <div className="mb-4 flex flex-wrap gap-2 pr-8" role="group" aria-label="What are you adding?">
+            {[{ value: false, label: 'Documents' }, { value: true, label: 'University Teaching Scheme / Syllabus' }].map((o) => (
+              <Button key={o.label} type="button" size="sm" variant={syllabus === o.value ? 'default' : 'outline'} aria-pressed={syllabus === o.value} onClick={() => setSyllabus(o.value)}>
+                {o.label}
+              </Button>
+            ))}
+          </div>
+        )}
+
+        {!started && syllabus && onOpenSyllabus && (
+          <SyllabusUploadPanel onOpenDocument={(id) => { setSyllabus(false); onOpenSyllabus(id); }} />
+        )}
+
+        {!started && !(syllabus && onOpenSyllabus) && (
           <div>
             <h2 className="text-xl font-bold text-slate-900">Upload Once, Organize Automatically</h2>
             <p className="mt-1 text-sm text-slate-500">

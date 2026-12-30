@@ -9,4 +9,5 @@ export const academicMastersLiveScreens: ScreenMap = {
   'academicMasters.batches': lazyCustom(() => import('./batches-screen').then((m) => m.BatchesScreen)),
   'academicMasters.classTeachers': lazyCustom(() => import('./class-teachers-screen').then((m) => m.ClassTeachersScreen)),
   'academicMasters.planner': lazyCustom(() => import('./planner-screen').then((m) => m.PlannerScreen)),
+  'academicMasters.syllabusImport': lazyCustom(() => import('./syllabus-import-screen').then((m) => m.SyllabusImportScreen)),
 };

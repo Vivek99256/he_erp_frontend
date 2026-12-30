@@ -28,16 +28,23 @@ export function CurriculumAiPanel({ ai, busy, readOnly, notice, onGenerate }: {
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1 text-xs text-slate-800">
           <p className="font-medium">The PDF does not state: {kinds.join(', ')}.</p>
+          {ai.official_only && (
+            <p className="text-slate-600">
+              Gemini derives them from the official Course Outcomes and units, with their mapping. They are marked AI generated; the Course Outcomes are not changed.
+            </p>
+          )}
           <p className="text-slate-600">
             {ai.has_saved
               ? `AI suggestions were saved${ai.generated_at ? ` on ${new Date(ai.generated_at).toLocaleString()}` : ''}${ai.model ? ` (${ai.model})` : ''}${dropped ? `; ${dropped} answer(s) that could not be traced to the PDF were left out` : ''}. They need your review.`
-              : 'Offline suggestions are shown now. You can ask the AI service for better ones based on the PDF text; they are never stored until you approve them.'}
+              : ai.official_only
+                ? 'Nothing is generated until you press the button, and nothing is stored until you approve it.'
+                : 'Offline suggestions are shown now. You can ask the AI service for better ones based on the PDF text; they are never stored until you approve them.'}
           </p>
         </div>
         {!readOnly && (
           <div className="flex gap-2">
             <Button size="sm" disabled={busy || ai.needs_standard} onClick={() => onGenerate(false)}>
-              {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />} {ai.has_saved ? 'Use saved AI suggestions' : 'Generate missing records with AI'}
+              {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />} {ai.has_saved ? 'Use saved AI suggestions' : ai.official_only ? 'Generate goals and competencies with AI' : 'Generate missing records with AI'}
             </Button>
             {ai.has_saved && (
               <Button size="sm" variant="outline" disabled={busy || ai.needs_standard} onClick={() => onGenerate(true)}>Generate again</Button>

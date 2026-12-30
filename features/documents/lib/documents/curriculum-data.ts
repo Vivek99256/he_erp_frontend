@@ -6,6 +6,8 @@
  * Nothing here invents a number: a value the server does not have is null and is shown as "not available".
  */
 
+import type { OfficialSyllabus } from '@/services/lms-course';
+
 export type Decision = 'approved' | 'rejected' | null;
 export type RecordStatus = 'extracted' | 'needs_review';
 export type MappingStatus = 'explicitly_mapped' | 'derived_needs_review' | 'manually_mapped' | 'approved' | 'rejected';
@@ -243,6 +245,7 @@ export interface CurriculumTargetChoice {
 }
 
 export interface CurriculumReviewView {
+  syllabus?: OfficialSyllabus | null;
   data: CurriculumData;
   review: { decided: number; updated_at: string | null };
   target: CurriculumTargetChoice;
@@ -254,6 +257,8 @@ export interface CurriculumReviewView {
 }
 
 export interface AiInfo {
+  /** College syllabus: only goals and competencies are derived, from the official outcomes. */
+  official_only?: boolean;
   missing: { goals: boolean; competencies: boolean; outcomes: boolean };
   any_missing: boolean;
   has_saved: boolean;
