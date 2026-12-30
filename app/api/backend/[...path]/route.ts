@@ -302,6 +302,12 @@ const ALLOWED: AllowedRoute[] = [
   { pattern: /^academic-masters\/division-map$/, methods: ['GET'] },
   { pattern: /^academic-masters\/division-map\/\d+$/, methods: ['PUT'] },
   ...crud('academic-masters\\/subjects'),
+  // Syllabus import (the multipart upload goes through lib/documents-proxy)
+  { pattern: /^academic-masters\/syllabus-imports(\/options)?$/, methods: ['GET'] },
+  { pattern: /^academic-masters\/syllabus-imports\/url$/, methods: ['POST'] },
+  { pattern: /^academic-masters\/syllabus-imports\/\d+$/, methods: ['GET', 'PUT'] },
+  { pattern: /^academic-masters\/syllabus-imports\/\d+\/rows\/\d+$/, methods: ['PUT'] },
+  { pattern: /^academic-masters\/syllabus-imports\/\d+\/(commit|retry|curricula)$/, methods: ['POST'] },
   { pattern: /^academic-masters\/subject-map$/, methods: ['GET', 'POST'] },
   { pattern: /^academic-masters\/subject-map\/subjects$/, methods: ['GET'] },
   { pattern: /^academic-masters\/subject-map\/\d+$/, methods: ['PUT', 'DELETE'] },

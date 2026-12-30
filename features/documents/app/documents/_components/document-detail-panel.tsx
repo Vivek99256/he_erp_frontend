@@ -23,6 +23,9 @@ import {
   formatShortDateTime,
   isExtractionActive,
 } from '../_lib/extraction-helpers';
+import { AcademicChaptersCard } from './academic-chapters-card';
+import { AcademicResourcesCard } from './academic-resources-card';
+import { SyllabusDetailsCard } from './syllabus-details-card';
 import { RawExtractionPreview } from './raw-extraction-preview';
 import { TextbookReviewDialog } from './textbook-review-dialog';
 
@@ -33,6 +36,8 @@ interface DetailPanelProps {
   onRefresh: () => void;
   onCancelExtraction?: (docId: number) => Promise<void>;
   onRetryExtraction?: (docId: number) => Promise<void>;
+  /** College curriculum documents also list the books and resources the syllabus names. */
+  isCollege?: boolean;
 }
 
 export function DocumentDetailPanel({
@@ -42,6 +47,7 @@ export function DocumentDetailPanel({
   onRefresh,
   onCancelExtraction,
   onRetryExtraction,
+  isCollege,
 }: DetailPanelProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -390,6 +396,17 @@ export function DocumentDetailPanel({
                 </Button>
               )}
             </div>
+          )}
+
+          {isCollege && document.declared_type === 'curriculum' && (
+            <SyllabusDetailsCard key={`${document.id}-${document.pdf_extraction?.status ?? 'none'}`} documentId={document.id} />
+          )}
+
+          {isCollege && document.declared_type === 'curriculum' && <AcademicChaptersCard documentId={document.id} />}
+
+          {isCollege && document.declared_type === 'curriculum' && (
+            // Remounts, and so reads the list again, when the extraction moves on.
+            <AcademicResourcesCard key={`${document.id}-${document.pdf_extraction?.status ?? 'none'}`} documentId={document.id} />
           )}
 
           <div>

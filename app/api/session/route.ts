@@ -27,7 +27,7 @@ async function liveSession(): Promise<Response> {
     user: { id: String(d.user.id), name: d.user.name, email: d.user.email, role, roleLabel: d.user.profile ?? roleLabels[role] },
     // The profile-name permission table is for the demo only. Live: what a user may see comes from menus and API answers.
     permissions: [],
-    institutions: d.institutes.map((i: { id: number; name: string; short?: string }) => ({ id: String(i.id), name: i.name, short: i.short ?? '' })),
+    institutions: d.institutes.map((i: { id: number; name: string; short?: string; type?: string | null }) => ({ id: String(i.id), name: i.name, short: i.short ?? '', type: i.type ?? '' })),
     academicYears: d.years.map(toYearLabel),
     defaultYear: toYearLabel(d.syear),
     academicTerms: (d.terms ?? []).map((t: { id: number; title: string; short_name?: string; syear: number; institute_id: number }) => ({

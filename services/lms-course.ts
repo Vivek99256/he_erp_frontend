@@ -11,11 +11,31 @@ export interface CurriculumChapter {
   topics: { id: number; name: string; description: string | null }[];
   outcomes: { id: number; outcome: string; bloom_level: string }[];
 }
+export interface SyllabusNode { name: string; origin?: 'syllabus' | 'ai'; concepts: { name: string; quote: string }[]; subtopics?: SyllabusNode[] }
+export interface OfficialSyllabus {
+  document_id: number;
+  header: Record<string, string | null>;
+  scheme: {
+    lecture_hours: number | null; tutorial_hours: number | null; practical_hours: number | null; credits: number | null;
+    marks: Record<'theory_ese' | 'theory_pa' | 'practical_pa' | 'practical_ese' | 'total', number | null> | null;
+  } | null;
+  assessment_taxonomy: { percent: Record<string, number | null> } | null;
+  practicals: { number?: number; text: string; hours?: number | null; unit?: number | null; concepts?: string[] }[];
+  laboratory_resources: { number?: number; text: string }[];
+  projects: { number?: number; text: string }[];
+  units: {
+    number: number; name: string; hours: number | null; weightage_percent: number | null; lab_session: boolean; page: number | null;
+    practicals: number[]; practical_hours: number | null; official_text: string; organised_by: 'syllabus' | 'ai' | 'mixed' | 'rules' | null; topics: SyllabusNode[];
+  }[];
+  resources: { kind: string; title: string | null; citation: string; url: string | null; units: number[] }[];
+}
+
 export interface CourseCurriculumData {
   plan: { id: number; name: string; objective: string | null; alignment: string | null; approach: string | null; assessment: string | null; outcome: string | null } | null;
   units: CurriculumUnit[];
   chapters: CurriculumChapter[];
   course_outcomes: { id: number; code: string | null; title: string }[];
+  syllabi?: OfficialSyllabus[];
 }
 export const fetchCourseCurriculum = (p: CourseKey) => liveGet<{ data: CourseCurriculumData }>('lms/course-curriculum', p).then((r) => r.data);
 

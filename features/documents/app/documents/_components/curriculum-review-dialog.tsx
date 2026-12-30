@@ -18,13 +18,14 @@ import { CurriculumPdfTab } from '@/features/documents/app/documents/_components
 import { CurriculumPlanPanel } from '@/features/documents/app/documents/_components/curriculum-plan-panel';
 import { CurriculumManualEntry } from '@/features/documents/app/documents/_components/curriculum-manual-entry';
 import { MissingInfo, ScopeBanner } from '@/features/documents/app/documents/_components/curriculum-source-badge';
+import { SyllabusDetails } from '@/features/lms/teach-learn/syllabus-details';
 import { CurriculumSummaryCards } from '@/features/documents/app/documents/_components/curriculum-summary-cards';
 import type { ReviewActions } from '@/features/documents/app/documents/_components/curriculum-review-parts';
 import { IdmsApi, type CurriculumReviewPatch } from '@/features/documents/app/documents/_lib/idms-api';
 import type { CurriculumRow } from '@/features/documents/app/documents/_lib/curriculum-helpers';
 import { storageState, storedMessage, themeLabel, validatedKeys, type CurriculumReviewView } from '@/features/documents/lib/documents/curriculum-data';
 
-type Tab = 'goals' | 'competencies' | 'outcomes' | 'hours' | 'mapping' | 'pdf';
+type Tab = 'syllabus' | 'goals' | 'competencies' | 'outcomes' | 'hours' | 'mapping' | 'pdf';
 const TABS: Array<[Tab, string]> = [['goals', 'Curricular goals'], ['competencies', 'Competencies'], ['outcomes', 'Learning outcomes'], ['hours', 'Instructional hours'], ['mapping', 'CG–Competency–LO mapping'], ['pdf', 'PDF preview']];
 
 /**
@@ -318,7 +319,8 @@ export function CurriculumReviewDialog({ row, onClose, onStored }: { row: Curric
               {storage === 'waiting' && <p className="text-xs text-slate-500">Nothing is stored until you approve records and apply. Records flagged as needing review are never approved for you.</p>}
 
               <div role="tablist" aria-label="Curriculum data" className="flex flex-wrap gap-1 border-b border-slate-200">
-                {TABS.map(([id, label]) => (
+                {/* A university subject syllabus also prints a scheme, marks, practicals and the like. */}
+                {(view.syllabus ? [['syllabus', 'Syllabus details'] as [Tab, string], ...TABS] : TABS).map(([id, label]) => (
                   <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => setTab(id)}
                     className={`rounded-t px-3 py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 ${tab === id ? 'border-b-2 border-indigo-600 text-indigo-700' : 'text-slate-600 hover:text-slate-900'}`}>
                     {label}
@@ -326,6 +328,7 @@ export function CurriculumReviewDialog({ row, onClose, onStored }: { row: Curric
                 ))}
               </div>
               <div role="tabpanel">
+                {tab === 'syllabus' && view.syllabus && <SyllabusDetails syllabus={view.syllabus} />}
                 {tab === 'goals' && <CurriculumGoalsTab data={data} actions={actions} selection={selection} />}
                 {tab === 'competencies' && <CurriculumCompetenciesTab data={data} actions={actions} selection={selection} />}
                 {tab === 'outcomes' && <CurriculumOutcomesTab data={data} actions={actions} selection={selection} />}

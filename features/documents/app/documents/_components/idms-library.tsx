@@ -1,5 +1,8 @@
 'use client';
 
+import { SyllabusDocumentReview, SyllabusImportsInProgress } from '@/features/academic-masters/syllabus-import-screen';
+import { useSession } from '@/hooks/use-session';
+import { useUIStore } from '@/stores/ui-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -231,6 +234,10 @@ export function IdmsLibrary() {
   const [parsing, setParsing] = useState(false);
   const [error, setError] = useState('');
   const [uploadOpen, setUploadOpen] = useState(false);
+  const { data: session } = useSession();
+  const institutionId = useUIStore((s) => s.institutionId);
+  // The teaching scheme type is offered to colleges only; the server enforces the same.
+  const isCollege = (session?.institutions.find((i) => i.id === institutionId) ?? session?.institutions[0])?.type === 'college';
   const [trashOpen, setTrashOpen] = useState(false);
   const [uploadNotice, setUploadNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -843,7 +850,10 @@ export function IdmsLibrary() {
           </section>
         </div>
       ) : tab === 'curriculum' ? (
-        <CurriculumPanel onViewExtraction={(id) => void viewExtractionOf(id)} reloadToken={curriculumReload} />
+        <div className="space-y-4">
+          {isCollege && <SyllabusImportsInProgress onContinue={(id) => void viewExtractionOf(id)} />}
+          <CurriculumPanel onViewExtraction={(id) => void viewExtractionOf(id)} reloadToken={curriculumReload} />
+        </div>
       ) : (
         <section className="rounded-lg border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-200 px-4 py-3">
@@ -878,9 +888,20 @@ export function IdmsLibrary() {
         }}
       />
 
+      {selected?.declared_type === 'teaching_scheme' && (
+        <div className="fixed inset-0 z-40 overflow-y-auto bg-slate-50 p-4 md:p-6">
+          <SyllabusDocumentReview
+            documentId={selected.id}
+            onBack={() => { setSelectedDoc(null); void loadDocuments(); loadNavigation(); }}
+            onOpenDocument={(id) => { void viewExtractionOf(id); }}
+          />
+        </div>
+      )}
+
       <UploadReviewModal
         isOpen={uploadOpen}
-        onClose={() => setUploadOpen(false)}
+        onClose={() => { setUploadOpen(false); if (isCollege) { void loadDocuments(); loadNavigation(); } }}
+        onOpenSyllabus={isCollege ? (id) => { setUploadOpen(false); void loadDocuments(); loadNavigation(); void viewExtractionOf(id); } : undefined}
         onFinished={({ published, failed }) => {
           setCurriculumReload((n) => n + 1);
           void loadDocuments();
@@ -909,11 +930,12 @@ export function IdmsLibrary() {
       */}
       <DocumentDetailPanel
         key={selected ? `${selected.id}-${detailKeyNonce}` : 'no-document'}
-        document={selected}
+        document={selected?.declared_type === 'teaching_scheme' ? null : selected}
         initialTab={detailTab}
         onClose={() => setSelectedDoc(null)}
         onCancelExtraction={handleCancelExtraction}
         onRetryExtraction={handleRetryExtraction}
+        isCollege={isCollege}
         onRefresh={() => {
           void loadDocuments();
           loadNavigation();

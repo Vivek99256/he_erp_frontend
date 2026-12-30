@@ -179,7 +179,7 @@ export interface PdfExtractionStatusBatchItem {
   id: number;
   current_version: number;
   document_type: string | null;
-  declared_type: 'curriculum' | 'general' | 'textbook' | null;
+  declared_type: 'curriculum' | 'general' | 'textbook' | 'teaching_scheme' | null;
   processing_status: DocumentItem['processing_status'];
   processing_error: string | null;
   warnings: DocumentWarning[];
@@ -256,7 +256,7 @@ export interface DocumentItem {
   size: number;
   current_version: number;
   document_type: string | null;
-  declared_type?: 'curriculum' | 'general' | 'textbook' | 'question_paper' | null;
+  declared_type?: 'curriculum' | 'general' | 'textbook' | 'question_paper' | 'teaching_scheme' | null;
   category: string | null;
   department_id: number | null;
   department_name: string | null;
@@ -393,6 +393,88 @@ async function withTimeout<T>(ms: number, what: string, run: (signal: AbortSigna
     clearTimeout(timer);
   }
 }
+
+/** A book or web resource named by a college syllabus. */
+export type AcademicResource = {
+  units?: number[];
+  id: number;
+  kind: string;
+  citation: string;
+  title: string | null;
+  authors: string | null;
+  publisher: string | null;
+  year: number | null;
+  edition: string | null;
+  isbn: string | null;
+  url: string | null;
+  access: 'metadata_only' | 'link_only' | 'unchecked' | 'institute_file' | 'open_licence';
+  license: string | null;
+  document_id: number | null;
+  role: 'cited' | 'discovered';
+  status: 'approved' | 'review' | 'rejected';
+  reason: string | null;
+};
+
+export type AcademicResourceEdit = {
+  title?: string;
+  authors?: string | null;
+  publisher?: string | null;
+  year?: number | null;
+  isbn?: string | null;
+  url?: string | null;
+  status?: 'approved' | 'rejected';
+};
+
+export type AcademicChapter = {
+  id: number;
+  name: string;
+  topics: string[];
+  run: {
+    status: string;
+    stage: string | null;
+    validation_status: string;
+    stages: Record<string, { status: string; note?: string }>;
+    attempts: number;
+    tokens: number;
+    duration_ms: number;
+    error: string | null;
+    hidden: boolean;
+    knowledge: {
+      coverage: number;
+      covered: string[];
+      partial: string[];
+      missing: string[];
+      blockers: string[];
+      complete: boolean;
+    } | null;
+  } | null;
+};
+
+export type AcademicUnit = {
+  key: string;
+  number: number | null;
+  name: string;
+  subject_id: number;
+  subject_name: string;
+  academic_year: string;
+  content: string;
+  chapters: AcademicChapter[];
+};
+
+export type ChapterSource = { title: string; file?: File; url?: string; license?: string };
+
+export type AcademicChapterPlan = { units: AcademicUnit[]; existing_chapters: { id: number; name: string; subject_id: number }[] };
+
+export type ChapterKnowledge = {
+  coverage: number;
+  topics: {
+    topic: string;
+    coverage: 'covered' | 'partial' | 'missing';
+    items: { id: string; type: string; text: string; resource_id: number; page: number | null; section: string | null }[];
+  }[];
+  sources: { id: number; title: string; url: string | null; licence: string }[];
+  validation?: { status: string; reasons: string[] };
+};
 
 /** Status of a background Concept Intelligence generation run. */
 export type TextbookIntelligenceRun = {
@@ -606,6 +688,95 @@ export const IdmsApi = {
     return requestApi<{ status: number; message: string }>(`/documents/${id}/versions/${versionNumber}/restore`, {
       method: 'POST',
     });
+  },
+
+  async getAcademicResources(id: number) {
+    return requestApi<{ data: AcademicResource[] }>(`/documents/${id}/academic-resources`);
+  },
+
+  async rescanAcademicResources(id: number) {
+    return requestApi<{ message: string; data: AcademicResource[] }>(`/documents/${id}/academic-resources/rescan`, { method: 'POST' });
+  },
+
+  async updateAcademicResource(id: number, resourceId: number, changes: AcademicResourceEdit) {
+    return requestApi<{ message: string; data: AcademicResource[] }>(`/documents/${id}/academic-resources/${resourceId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(changes),
+    });
+  },
+
+  async attachAcademicResourceFile(id: number, resourceId: number, file: File) {
+    const session = buildSessionContext();
+    const form = new FormData();
+    form.append('file', file);
+    form.append('rights_confirmed', '1');
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (session.token) headers.Authorization = `Bearer ${session.token}`;
+    const res = await fetch(`${session.baseUrl || ''}/api/backend/documents/${id}/academic-resources/${resourceId}/file`, {
+      method: 'POST',
+      body: form,
+      headers,
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || json.status === 0) throw new Error(json.message || 'Could not upload the file.');
+    return json as { message: string; data: AcademicResource[] };
+  },
+
+  /** One more source for one chapter: the institute's own PDF, or the address of an openly licensed page. */
+  async addChapterSource(id: number, chapterId: number, subjectId: number, source: ChapterSource) {
+    const session = buildSessionContext();
+    const form = new FormData();
+    form.append('subject_id', String(subjectId));
+    form.append('title', source.title);
+    form.append('rights_confirmed', '1');
+    if (source.file) form.append('file', source.file);
+    else {
+      form.append('url', source.url ?? '');
+      form.append('license', source.license ?? '');
+    }
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (session.token) headers.Authorization = `Bearer ${session.token}`;
+    const res = await fetch(`${session.baseUrl || ''}/api/backend/documents/${id}/academic-chapters/${chapterId}/resource`, { method: 'POST', headers, body: form });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || json.status === 0) throw new Error(json.message || 'Could not add the source.');
+    return json as { message: string; data: AcademicChapterPlan };
+  },
+
+  async getAcademicChapters(id: number) {
+    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters`);
+  },
+
+  async saveAcademicChapters(id: number, body: { unit_key: string; chapter_id?: number; chapters?: { name: string; topics: string[] }[] }) {
+    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  },
+
+  async processAcademicChapters(id: number, subjectId: number, chapterIds: number[]) {
+    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters/process`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject_id: subjectId, chapter_ids: chapterIds }),
+    });
+  },
+
+  async getChapterKnowledge(id: number, chapterId: number, subjectId: number) {
+    return requestApi<{ data: ChapterKnowledge }>(`/documents/${id}/academic-chapters/${chapterId}/knowledge?subject_id=${subjectId}`);
+  },
+
+  async reviewChapterKnowledge(id: number, chapterId: number, subjectId: number, decision: 'approve' | 'reject') {
+    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters/${chapterId}/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject_id: subjectId, decision }),
+    });
+  },
+
+  async publishAcademicChapter(id: number, chapterId: number) {
+    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters/${chapterId}/publish`, { method: 'POST' });
   },
 
   async getRelated(id: number) {

@@ -14,6 +14,8 @@ const ALLOWED: Array<[RegExp, string[]]> = [
   [/^(search\/parse|browse\/tree|tags|audit)$/, ['GET', 'POST']],
   [/^trash\/documents(\/\d+(\/restore)?)?$/, ['GET', 'POST', 'DELETE']],
   [/^curriculum\/chapter-mapping$/, ['GET', 'POST']],
+  [/^academic-masters\/syllabus-imports\/(upload|html)$/, ['POST']],
+  [/^academic-masters\/syllabus-imports\/\d+\/rows\/\d+\/curriculum$/, ['POST']],
 ];
 
 export const isDocumentPath = (path: string) => ALLOWED.some(([pattern]) => pattern.test(path));

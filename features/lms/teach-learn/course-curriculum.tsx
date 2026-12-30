@@ -9,6 +9,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { CurriculumUnits } from '@/features/lms/planning/curriculum-units';
+import { SyllabusDetails } from '@/features/lms/teach-learn/syllabus-details';
 import { useLive } from '@/hooks/use-live';
 import { fetchCourseCurriculum, type CurriculumChapter } from '@/services/lms-course';
 import { fetchCurricula, type Course, type CurriculumRow } from '@/services/lms';
@@ -16,6 +17,10 @@ import { fetchCurricula, type Course, type CurriculumRow } from '@/services/lms'
 /** Curriculum of one course: units with their chapters and topics on the left, what the student should achieve on the right. */
 
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
+
+/** Older curriculum plans hold HTML. Shown as plain text, never rendered. */
+const plain = (text: string) => !/<\/?[a-z][^>]*>/i.test(text) ? text
+  : text.replace(/<li[^>]*>/gi, '• ').replace(/<\/(li|p|h\d|ul|ol)>|<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/[ \t]*\n\s*/g, '\n').trim();
 
 function Toggle({ open, onClick, children }: { open: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -98,6 +103,14 @@ export function CourseCurriculum({ course, planMenu }: { course: Course; planMen
         </div>
       </div>
 
+      {/* The newest stored version of the university syllabus. */}
+      {!!d.syllabi?.length && (
+        <Card className="space-y-3 p-4">
+          <h4 className="flex items-center gap-2 font-semibold text-navy"><BookOpen className="size-4 text-primary" aria-hidden />Official syllabus details</h4>
+          <SyllabusDetails syllabus={d.syllabi[0]} />
+        </Card>
+      )}
+
       {groups.length === 0 ? <Card><EmptyState title="Nothing to show" description="This course has no chapters yet." /></Card> : (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <section className="space-y-3" aria-label="Units">
@@ -127,7 +140,7 @@ export function CourseCurriculum({ course, planMenu }: { course: Course; planMen
             {writeUp.length > 0 && (
               <Card className="space-y-3 p-4">
                 <h4 className="flex items-center gap-2 font-semibold text-navy"><BookOpen className="size-4 text-primary" aria-hidden />About this curriculum</h4>
-                {writeUp.map(([label, value]) => <div key={label}><p className="text-support font-semibold text-text-secondary">{label}</p><p className="whitespace-pre-line text-sm">{value}</p></div>)}
+                {writeUp.map(([label, value]) => <div key={label}><p className="text-support font-semibold text-text-secondary">{label}</p><p className="whitespace-pre-line text-sm">{plain(String(value))}</p></div>)}
               </Card>
             )}
           </section>

@@ -31,7 +31,7 @@ export interface ApiMenu { id: number; parent_id: number | null; level: 1 | 2 | 
 export interface RightMenuGroup { id: number; name: string; icon?: string | null; children: { id: number; name: string; link: string | null }[] }
 
 export interface SessionUser { id: string; name: string; email: string; role: RoleId; roleLabel: string; avatarUrl?: string }
-export interface Institution { id: string; name: string; short: string; /** Branch term is closed: shown greyed out in the switcher. */ termClosed?: boolean }
+export interface Institution { id: string; name: string; short: string; /** 'school' or 'college'; college-only features need 'college'. */ type?: string; /** Branch term is closed: shown greyed out in the switcher. */ termClosed?: boolean }
 export interface AcademicTerm { id: string; title: string; shortName?: string; syear?: number; instituteId?: string }
 export interface Session {
   user: SessionUser;
