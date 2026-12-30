@@ -12,7 +12,8 @@ export interface FormField {
   key: string; label: string; type?: 'text' | 'date' | 'time' | 'number' | 'email' | 'url' | 'area' | 'select' | 'file'; required?: boolean;
   options?: { value: string; label: string }[]; accept?: string;
 }
-const EMPTY = 'none';
+// not 'none': some option lists use that as a real value (e.g. an event that does not repeat)
+const EMPTY = '__unset';
 
 const readFile = (file: File) => new Promise<{ name: string; data: string }>((resolve, reject) => {
   if (file.size > RESUME_MAX_BYTES) return reject(new Error('The file may be at most 5 MB.'));
