@@ -19,6 +19,14 @@ import * as formBuilderModule from '@/lib/screen-modules/formbuilder';
 export const dynamic = 'force-dynamic';
 const ALLOWED: AllowedRoute[] = [
   { pattern: /^dashboard\/(summary|boxes)$/, methods: ['GET'] },
+  { pattern: /^knowledge-graph\/browser\/module-graph$/, methods: ['GET'] },
+  { pattern: /^knowledge-graph\/browser\/modules$/, methods: ['GET'] },
+  { pattern: /^knowledge-graph\/browser\/modules\/[^/]+\/submodules$/, methods: ['GET'] },
+  { pattern: /^knowledge-graph\/browser\/submodules\/[^/]+\/graph$/, methods: ['GET'] },
+  { pattern: /^knowledge-graph\/browser\/search$/, methods: ['GET'] },
+  { pattern: /^knowledge-graph\/browser\/node\/[^/]+\/[^/]+$/, methods: ['GET'] },
+  { pattern: /^knowledge-graph\/browser\/path$/, methods: ['POST'] },
+  { pattern: /^knowledge-graph\/browser\/sync-status$/, methods: ['GET'] },
   { pattern: /^assistant\/chats$/, methods: ['GET'] },
   { pattern: /^assistant\/chats\/[a-z0-9-]{6,40}$/, methods: ['PUT', 'DELETE'] },
   { pattern: /^group\/overview$/, methods: ['GET'] },

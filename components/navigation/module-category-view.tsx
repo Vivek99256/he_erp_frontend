@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import { iconFor } from './icon-map';
 import { ScrollableTabStrip } from './scrollable-tab-strip';
 import { OperationScreen } from './operation-screen';
+import { ModuleGraphTab } from './module-graph-tab';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -275,6 +276,12 @@ export function ModuleCategoryView({
             </p>
           </Card>
         )
+      ) : catDef.key === 'knowledge-graph' && session?.live ? (
+        // Real, live-data tab — bypasses the mock-screen registry below (reserved for
+        // demo-mode sample content, see builtSpec's own comment) since this module
+        // genuinely has a backend behind it now. Every other category key's behavior,
+        // including the "not available yet" placeholder further down, is untouched.
+        <ModuleGraphTab l2Id={l2.id} />
       ) : builtSpec && catDef.screenId ? (
         <ScreenView
           compact
