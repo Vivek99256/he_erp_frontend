@@ -61,7 +61,7 @@ export function NaacScreen() {
         <ul className="max-h-80 overflow-y-auto lg:max-h-none">{branch(0, 0)}</ul>
       </Card>
       <div className="min-w-0">
-        {selected ? <NaacMetricEditor key={selected} id={selected} /> : <Card><EmptyState title="Choose a criterion" description="Open a criterion on the left to enter its score, write-up and documents." /></Card>}
+        {selected ? <NaacMetricEditor key={selected} id={selected} onRemoved={() => setSelected(null)} /> : <Card><EmptyState title="Choose a criterion" description="Open a criterion on the left to enter its score, write-up and documents." /></Card>}
       </div>
     </div>
   );

@@ -3,9 +3,9 @@ import type { UploadBody } from '@/services/office';
 
 type Msg = { message: string };
 
-export interface NaacNode { id: number; parent_id: number; level: number; title: string; description: string; score: number | null; written: boolean; documents: number; files: number }
+export interface NaacNode { id: number; parent_id: number; level: number; title: string; description: string; score: number | null; written: boolean; documents: number; files: number; own: boolean }
 export interface NaacDocument { id: number; title: string; own: boolean; upload_id: number | null; availability: string; file: string | null; url: string | null }
-export interface NaacMetric { id: number; title: string; level: number; path: string[]; description: string; details: string; score: number | null; documents: NaacDocument[] }
+export interface NaacMetric { id: number; title: string; level: number; path: string[]; description: string; details: string; score: number | null; documents: NaacDocument[]; own: boolean }
 export interface NaacCriterion {
   id: number; number: number; title: string; metrics: number; score: number; max: number; weightage: number; weighted: number;
   sections: { id: number; title: string; metrics: { id: number; title: string; score: number }[] }[];
@@ -18,6 +18,8 @@ export interface NaacReportItem {
 export const fetchNaacTree = () => liveGet<{ data: NaacNode[] }>('admin-tools/naac').then((r) => r.data);
 export const fetchNaacMetric = (id: number) => liveGet<{ data: NaacMetric }>(`admin-tools/naac/${id}`).then((r) => r.data);
 export const saveNaacMetric = (id: number, body: { details?: string; score?: number }) => livePut<Msg>(`admin-tools/naac/${id}`, body);
+export const addNaacStandard = (parent: number, body: { title: string; description: string }) => livePost<Msg>(`admin-tools/naac/${parent}/standards`, body);
+export const removeNaacStandard = (id: number) => liveDelete<Msg>(`admin-tools/naac/${id}`);
 export const addNaacDocument = (menu: number, title: string) => livePost<Msg>(`admin-tools/naac/${menu}/documents`, { title });
 export const removeNaacDocument = (menu: number, doc: number) => liveDelete<Msg>(`admin-tools/naac/${menu}/documents/${doc}`);
 export const saveNaacDocument = (menu: number, doc: number, body: { availability: string; file?: UploadBody | null }) => livePut<Msg>(`admin-tools/naac/${menu}/documents/${doc}`, body);
