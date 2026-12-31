@@ -11,7 +11,7 @@ import { EmptyState, ErrorState } from '@/components/ui/states';
 import { CurriculumUnits } from '@/features/lms/planning/curriculum-units';
 import { SyllabusDetails } from '@/features/lms/teach-learn/syllabus-details';
 import { useLive } from '@/hooks/use-live';
-import { fetchCourseCurriculum, type CurriculumChapter } from '@/services/lms-course';
+import { fetchCourseCurriculum, type CurriculumChapter, type VerifiedConcept } from '@/services/lms-course';
 import { fetchCurricula, type Course, type CurriculumRow } from '@/services/lms';
 
 /** Curriculum of one course: units with their chapters and topics on the left, what the student should achieve on the right. */
@@ -28,6 +28,35 @@ function Toggle({ open, onClick, children }: { open: boolean; onClick: () => voi
       {open ? <ChevronDown className="mt-0.5 size-4 shrink-0 text-text-muted" aria-hidden /> : <ChevronRight className="mt-0.5 size-4 shrink-0 text-text-muted" aria-hidden />}
       <span className="min-w-0 flex-1">{children}</span>
     </button>
+  );
+}
+
+/** Statements students may rely on, each with the source sentence that supports it. */
+function VerifiedConcepts({ concepts }: { concepts: VerifiedConcept[] }) {
+  return (
+    <div className="space-y-2 border-t border-border pt-3">
+      <p className="text-support font-medium text-navy">Verified concepts</p>
+      {concepts.map((c) => (
+        <details key={c.name} className="text-sm">
+          <summary className="cursor-pointer font-medium text-foreground">{c.name}</summary>
+          <ul className="mt-2 space-y-2 pl-4">
+            {c.statements.map((s) => (
+              <li key={s.text}>
+                <Badge variant="info" className="mr-2">{s.status === 'cross_verified' ? 'Cross-verified' : 'Source verified'}</Badge>
+                {s.text}
+                {s.sources.map((source) => (
+                  <span key={source.title + source.quote} className="block text-support text-text-secondary">
+                    “{source.quote}” — {source.url?.startsWith('https://')
+                      ? <a href={source.url} target="_blank" rel="noopener noreferrer" className="underline">{source.title}</a>
+                      : source.title}{source.page ? `, page ${source.page}` : ''}
+                  </span>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
   );
 }
 
@@ -56,6 +85,7 @@ function ChapterRow({ chapter }: { chapter: CurriculumChapter }) {
               ))}
             </ul>
           )}
+          {!!chapter.verified_concepts?.length && <VerifiedConcepts concepts={chapter.verified_concepts} />}
         </div>
       )}
     </li>

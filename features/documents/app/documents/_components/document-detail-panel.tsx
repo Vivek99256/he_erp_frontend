@@ -131,7 +131,7 @@ export function DocumentDetailPanel({
   };
 
   return (
-    <div className="w-96 shrink-0 rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4 overflow-y-auto max-h-[85vh]">
+    <div className="fixed inset-y-0 right-0 z-[45] !mt-0 w-[32rem] max-w-full border-l border-slate-200 bg-white p-5 shadow-2xl space-y-4 overflow-y-auto">
       <div className="flex items-start justify-between">
         <div>
           <span className="inline-block rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
@@ -191,6 +191,8 @@ export function DocumentDetailPanel({
 
       {activeTab === 'details' && (
         <div className="space-y-3 text-xs">
+          {isCollege && document.declared_type === 'curriculum' && <AcademicChaptersCard documentId={document.id} />}
+
           {/* Curriculum / Textbook PDF Extraction Status Card */}
           {(document.pdf_extraction || document.declared_type === 'curriculum' || document.declared_type === 'textbook') && (
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2">
@@ -401,8 +403,6 @@ export function DocumentDetailPanel({
           {isCollege && document.declared_type === 'curriculum' && (
             <SyllabusDetailsCard key={`${document.id}-${document.pdf_extraction?.status ?? 'none'}`} documentId={document.id} />
           )}
-
-          {isCollege && document.declared_type === 'curriculum' && <AcademicChaptersCard documentId={document.id} />}
 
           {isCollege && document.declared_type === 'curriculum' && (
             // Remounts, and so reads the list again, when the extraction moves on.

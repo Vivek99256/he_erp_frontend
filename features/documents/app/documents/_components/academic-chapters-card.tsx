@@ -3,19 +3,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/features/documents/components/ui/button';
-import { ChapterSourceForm } from './chapter-source-form';
-import { KnowledgeBaseView } from './knowledge-base-view';
-import { IdmsApi, type AcademicChapter, type AcademicChapterPlan, type AcademicUnit } from '../_lib/idms-api';
+import { ChapterReviewDialog } from './chapter-review-dialog';
+import { IdmsApi, type AcademicChapter, type AcademicChapterPlan, type AcademicUnit, type ChapterProgress } from '../_lib/idms-api';
 
-const STATUS_LABEL: Record<string, string> = {
-  not_started: 'Not started',
-  queued: 'Queued',
-  running: 'Running',
-  waiting: 'Waiting for the next step',
-  failed: 'Failed',
-  review: 'Incomplete',
-  completed: 'Validated',
-};
+const STATUS_LABEL = { processing: 'Processing', stored: 'Stored', incomplete: 'Incomplete', published: 'Published' } as const;
 
 const STAGE_LABEL: Record<string, string> = {
   discovery: 'Finding resources',
@@ -29,7 +20,7 @@ const STAGE_LABEL: Record<string, string> = {
 };
 
 const message = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
-const busyStatus = (c: AcademicChapter) => c.run?.status === 'queued' || c.run?.status === 'running';
+const busyStatus = (status?: string) => status === 'queued' || status === 'running';
 
 /** "Name | topic; topic" per line. */
 const parseChapters = (text: string) =>
@@ -41,6 +32,29 @@ const parseChapters = (text: string) =>
     })
     .filter((c) => c.name);
 
+/** One chapter at a glance. Everything else is in its review. */
+function ChapterCounts({ chapter }: { chapter: AcademicChapter }) {
+  const run = chapter.run;
+  const share = run?.sections_total ? `${Math.round(((run.sections_filled ?? 0) * 100) / run.sections_total)}%` : '–';
+  return (
+    <dl className="grid grid-cols-2 gap-x-3 pl-5 text-[11px] text-slate-600">
+      {[
+        ['Topics', chapter.topic_count],
+        ['Concepts', run?.concepts ?? '–'],
+        ['Intelligence', share],
+        ['Sources cover', run?.coverage == null ? '–' : `${run.coverage}%`],
+        ['Stored', run?.stored ?? '–'],
+        ['Pending', run?.pending ?? '–'],
+      ].map(([label, value]) => (
+        <div key={label} className="flex justify-between gap-1">
+          <dt>{label}</dt>
+          <dd className="font-medium text-slate-800">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** Units of a college syllabus, their chapters, and processing for the chapters the administrator selects. */
 export function AcademicChaptersCard({ documentId }: { documentId: number }) {
   const [plan, setPlan] = useState<AcademicChapterPlan | null>(null);
@@ -51,7 +65,7 @@ export function AcademicChaptersCard({ documentId }: { documentId: number }) {
   const [selected, setSelected] = useState<number[]>([]);
   const [adding, setAdding] = useState<{ unit: string; text: string; existing: string } | null>(null);
 
-  const [viewing, setViewing] = useState<number | null>(null);
+  const [reviewing, setReviewing] = useState<{ chapter: number; subject: number } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -71,12 +85,41 @@ export function AcademicChaptersCard({ documentId }: { documentId: number }) {
     };
   }, [documentId]);
 
-  const running = plan?.units.some((u) => u.chapters.some(busyStatus)) ?? false;
+  // While something is being processed only its status is asked for; the cards are read again when a status changes.
+  const running = plan?.units.some((u) => u.chapters.some((c) => busyStatus(c.run?.status))) ?? false;
   useEffect(() => {
     if (!running) return;
-    const timer = setInterval(() => void load(), 5000);
+    let seen = '';
+    let asking = false;
+    const timer = setInterval(async () => {
+      if (asking) return;
+      asking = true;
+      try {
+        const rows: ChapterProgress[] = (await IdmsApi.getChapterProgress(documentId)).data;
+        const state = rows.map((r) => `${r.id}:${r.status}`).join();
+        if (rows.every((r) => !busyStatus(r.status)) || (seen && state !== seen)) await load();
+        else
+          setPlan((p) =>
+            p && {
+              ...p,
+              units: p.units.map((u) => ({
+                ...u,
+                chapters: u.chapters.map((c) => {
+                  const now = rows.find((r) => r.id === c.id);
+                  return now && c.run ? { ...c, run: { ...c.run, status: now.status, stage: now.stage } } : c;
+                }),
+              })),
+            },
+          );
+        seen = state;
+      } catch {
+        // A missed check is made again at the next tick.
+      } finally {
+        asking = false;
+      }
+    }, 5000);
     return () => clearInterval(timer);
-  }, [running, load]);
+  }, [running, documentId, load]);
 
   const run = async (action: () => Promise<{ message: string; data: AcademicChapterPlan }>, done?: () => void) => {
     setBusy(true);
@@ -100,6 +143,7 @@ export function AcademicChaptersCard({ documentId }: { documentId: number }) {
   const shown = units.filter((u) => u.subject_id === subject);
   const chapterIds = [...new Set(shown.flatMap((u) => u.chapters.map((c) => c.id)))];
   const chosen = selected.filter((id) => chapterIds.includes(id));
+  const reviewed = units.flatMap((u) => u.chapters).find((c) => c.id === reviewing?.chapter);
 
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2">
@@ -161,76 +205,16 @@ export function AcademicChaptersCard({ documentId }: { documentId: number }) {
                       <span className="break-words">{c.name}</span>
                     </label>
                     <p className="pl-5 text-[11px] text-slate-500">
-                      {c.run ? STATUS_LABEL[c.run.status] ?? c.run.status : 'Not started'}
-                      {c.run?.stage ? ` · ${STAGE_LABEL[c.run.stage] ?? c.run.stage}` : ''}
-                      {c.run && c.run.attempts > 0 ? ` · ${c.run.attempts} attempt(s) · ${(c.run.duration_ms / 1000).toFixed(1)} s · ${c.run.tokens} tokens` : ''}
-                      {c.run?.hidden ? ' · Hidden from students' : ''}
+                      {c.run ? STATUS_LABEL[busyStatus(c.run.status) ? 'processing' : c.run.label] : 'Incomplete'}
+                      {c.run && busyStatus(c.run.status) && c.run.stage ? ` · ${STAGE_LABEL[c.run.stage] ?? c.run.stage}` : ''}
                     </p>
-                    {c.run?.error && <p className="pl-5 text-[11px] text-red-700">{c.run.error}</p>}
-                    {c.run?.stages.intelligence?.note && (
-                      <p className={`pl-5 text-[11px] break-words ${c.run.stages.intelligence.status === 'incomplete' ? 'text-amber-800' : 'text-slate-600'}`}>
-                        {c.run.stages.intelligence.note}
-                      </p>
+                    <ChapterCounts chapter={c} />
+                    {c.run?.reviewable && (
+                      <Button size="sm" variant="outline" className="ml-5 mt-1 h-7 bg-white text-[11px]" onClick={() => setReviewing({ chapter: c.id, subject: u.subject_id })}>
+                        Review Extraction
+                      </Button>
                     )}
-                    {c.run?.knowledge && (
-                      <div className="pl-5 text-[11px]">
-                        <p className="font-medium text-slate-700">Topic coverage: {c.run.knowledge.coverage}%</p>
-                        {c.run.knowledge.covered.length > 0 && <p className="break-words text-emerald-800">Covered: {c.run.knowledge.covered.join(', ')}</p>}
-                        {c.run.knowledge.partial.length > 0 && <p className="break-words text-amber-800">Partly covered: {c.run.knowledge.partial.join(', ')}</p>}
-                        {c.run.knowledge.missing.length > 0 && <p className="break-words text-red-700">Missing: {c.run.knowledge.missing.join(', ')}</p>}
-                        {!c.run.knowledge.complete && (
-                          <p className="text-slate-600">Not available for publishing or AI generation until every topic is covered and checked.</p>
-                        )}
-                      </div>
-                    )}
-                    {c.run?.stages.knowledge_base && (
-                      <div className="space-y-1 pl-5 pt-1">
-                        <div className="flex flex-wrap gap-1.5">
-                          <Button size="sm" variant="outline" className="h-7 bg-white text-[11px]" onClick={() => setViewing(viewing === c.id ? null : c.id)}>
-                            {viewing === c.id ? 'Hide' : 'View'} knowledge base
-                          </Button>
-                          {c.run.status === 'review' && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-7 bg-white text-[11px]"
-                              disabled={busy}
-                              onClick={() => void run(() => IdmsApi.processAcademicChapters(documentId, u.subject_id, [c.id]))}
-                            >
-                              Retry missing content
-                            </Button>
-                          )}
-                          {c.run.hidden && c.run.validation_status === 'passed' && c.run.knowledge?.complete && (
-                            <Button
-                              size="sm"
-                              className="h-7 text-[11px]"
-                              disabled={busy}
-                              onClick={() => void run(() => IdmsApi.publishAcademicChapter(documentId, c.id))}
-                            >
-                              Publish to students
-                            </Button>
-                          )}
-                        </div>
-                        {viewing === c.id && (
-                          <KnowledgeBaseView
-                            key={`${c.id}-${c.run.status}-${c.run.attempts}`}
-                            documentId={documentId}
-                            chapterId={c.id}
-                            subjectId={u.subject_id}
-                            canDecide={c.run.status === 'review'}
-                            canApprove={c.run.knowledge?.complete ?? false}
-                            busy={busy}
-                            onDecide={(decision) => void run(() => IdmsApi.reviewChapterKnowledge(documentId, c.id, u.subject_id, decision))}
-                          />
-                        )}
-                      </div>
-                    )}
-                    {c.run?.hidden && c.run.knowledge && !c.run.knowledge.complete && !busyStatus(c) && (
-                      <ChapterSourceForm
-                        busy={busy}
-                        onAdd={(source) => run(() => IdmsApi.addChapterSource(documentId, c.id, u.subject_id, source))}
-                      />
-                    )}
+                    {c.run && !c.run.reviewable && c.run.error && <p className="pl-5 text-[11px] text-red-700">{c.run.error}</p>}
                   </div>
                 ))}
 
@@ -316,6 +300,19 @@ export function AcademicChaptersCard({ documentId }: { documentId: number }) {
             publish it.
           </p>
         </>
+      )}
+
+      {reviewing && reviewed && (
+        <ChapterReviewDialog
+          key={reviewed.id}
+          documentId={documentId}
+          chapterId={reviewed.id}
+          chapterName={reviewed.name}
+          subjectId={reviewing.subject}
+          runStatus={reviewed.run?.status ?? 'not_started'}
+          onPlan={setPlan}
+          onClose={() => setReviewing(null)}
+        />
       )}
     </div>
   );

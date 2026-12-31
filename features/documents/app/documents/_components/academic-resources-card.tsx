@@ -32,7 +32,9 @@ export function AcademicResourcesCard({ documentId }: { documentId: number }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<{ id: number; draft: Draft } | null>(null);
-  const [attaching, setAttaching] = useState<{ id: number; file: File | null; rights: boolean } | null>(null);
+  const [attaching, setAttaching] = useState<{ id: number; file: File | null; url: string; rights: boolean } | null>(null);
+  // Books searched for without success: only these ask for the institute's own copy.
+  const [notFound, setNotFound] = useState<number[]>([]);
 
   useEffect(() => {
     IdmsApi.getAcademicResources(documentId)
@@ -52,6 +54,13 @@ export function AcademicResourcesCard({ documentId }: { documentId: number }) {
       setBusy(false);
     }
   }, []);
+
+  const find = (r: AcademicResource) =>
+    void run(async () => {
+      const res = await IdmsApi.findAcademicResourceCopy(documentId, r.id);
+      if (!res.found) setNotFound((ids) => [...ids, r.id]);
+      return res;
+    });
 
   const startEdit = (r: AcademicResource) => {
     setAttaching(null);
@@ -169,6 +178,16 @@ export function AcademicResourcesCard({ documentId }: { documentId: number }) {
                     className="w-full text-[11px]"
                     onChange={(e) => setAttaching({ ...attaching, file: e.target.files?.[0] ?? null })}
                   />
+                  <label className="block">
+                    Or paste the PDF link
+                    <input
+                      type="url"
+                      placeholder="https://…/book.pdf"
+                      value={attaching.url}
+                      onChange={(e) => setAttaching({ ...attaching, url: e.target.value })}
+                      className="mt-0.5 w-full rounded border border-slate-300 px-2 py-1 text-xs text-slate-800"
+                    />
+                  </label>
                   <label className="flex items-start gap-1.5">
                     <input type="checkbox" checked={attaching.rights} onChange={(e) => setAttaching({ ...attaching, rights: e.target.checked })} />
                     I confirm that the institute may store and use this file.
@@ -177,13 +196,16 @@ export function AcademicResourcesCard({ documentId }: { documentId: number }) {
                     <Button
                       size="sm"
                       className="h-7 text-[11px]"
-                      disabled={busy || !attaching.file || !attaching.rights}
+                      disabled={busy || (!attaching.file && !attaching.url.trim()) || !attaching.rights}
                       onClick={() => {
-                        const file = attaching.file;
-                        if (file) void run(() => IdmsApi.attachAcademicResourceFile(documentId, r.id, file), () => setAttaching(null));
+                        const { file, url } = attaching;
+                        void run(
+                          () => (file ? IdmsApi.attachAcademicResourceFile(documentId, r.id, file) : IdmsApi.linkAcademicResource(documentId, r.id, url.trim())),
+                          () => setAttaching(null),
+                        );
                       }}
                     >
-                      Upload
+                      Save copy
                     </Button>
                     <Button size="sm" variant="outline" className="h-7 bg-white text-[11px]" disabled={busy} onClick={() => setAttaching(null)}>
                       Cancel
@@ -217,19 +239,28 @@ export function AcademicResourcesCard({ documentId }: { documentId: number }) {
                       Remove
                     </Button>
                   )}
-                  {!r.document_id && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-7 bg-white text-[11px]"
-                      disabled={busy}
-                      onClick={() => {
-                        setEditing(null);
-                        setAttaching({ id: r.id, file: null, rights: false });
-                      }}
-                    >
-                      Upload PDF (optional)
+                  {/* A book is searched for first; the institute's own copy is asked for only when that found nothing. */}
+                  {!r.document_id && r.access !== 'open_licence' && r.kind === 'book' && !notFound.includes(r.id) && (
+                    <Button size="sm" className="h-7 text-[11px]" disabled={busy} onClick={() => find(r)}>
+                      Find free copy
                     </Button>
+                  )}
+                  {!r.document_id && notFound.includes(r.id) && r.access !== 'open_licence' && (
+                    <>
+                      <span className="w-full text-[11px] text-amber-800">No free copy was found.</span>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="h-7 bg-white text-[11px]"
+                        disabled={busy}
+                        onClick={() => {
+                          setEditing(null);
+                          setAttaching({ id: r.id, file: null, url: '', rights: false });
+                        }}
+                      >
+                        Upload PDF or add link
+                      </Button>
+                    </>
                   )}
                 </div>
               )}

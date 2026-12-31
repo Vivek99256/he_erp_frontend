@@ -314,7 +314,7 @@ export function recalculate(themes: SourceTheme[], periodMinutes: number | null)
 // ------------------------------------------------------------------ labels
 
 export const STATUS_LABEL: Record<string, string> = {
-  ai_needs_review: 'AI generated – needs review',
+  ai_needs_review: 'Suggested – needs review',
   extracted: 'Read from the PDF',
   needs_review: 'Needs review',
   approved: 'Approved',

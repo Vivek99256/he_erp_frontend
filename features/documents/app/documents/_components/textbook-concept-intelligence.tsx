@@ -37,12 +37,12 @@ const STATUS_LABEL: Record<string, string> = {
   rule_derived: 'Rule-derived',
   related_mapped: 'From related concepts',
   existing_system: 'Existing system',
-  needs_ai: 'Pending: needs AI',
+  needs_ai: 'Pending: not generated yet',
   needs_manual: 'Pending: needs teacher input',
 };
 
 /** The section is named "AI Reasoning" on the Teach/Learn page; here it is explained as what it is. */
-const REASONING_NOTE = 'Not AI reasoning: no model ran. This is the trace of the fixed rules that produced this concept\'s derived items.';
+const REASONING_NOTE = 'This is the trace of the fixed rules that produced this concept\'s derived items.';
 
 const SOURCE_LABEL: Record<string, string> = { textbook: 'Textbook', curriculum: 'Curriculum', system: 'Existing system', none: '' };
 
@@ -100,7 +100,7 @@ export function intelligenceItemText(item: Record<string, unknown>): string {
   if (typeof item.page === 'number') {
     extra.push(`p.${item.page}${typeof item.printed_page === 'number' ? ` (printed ${item.printed_page})` : ''}`);
   }
-  return [sanitizeExtractedText(main), ...extra.map((e) => `[${e}]`)].filter(Boolean).join(' ');
+  return [sanitizeExtractedText(main.replace(/^\[Rule-based trace\. No AI model was used\.\]\s*/, '')), ...extra.map((e) => `[${e}]`)].filter(Boolean).join(' ');
 }
 
 type OnDecide = (section: string, ref: string, patch: IntelligenceDecision | null) => void;
@@ -290,7 +290,7 @@ export function TextbookConceptIntelligence({
             <li key={s.key} className="p-1.5">
               <details>
                 <summary className="flex cursor-pointer flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="w-28 font-medium text-slate-800">{s.key === 'reasoning' ? 'AI reasoning' : s.label}</span>
+                  <span className="w-28 font-medium text-slate-800">{s.key === 'reasoning' ? 'Reasoning' : s.label}</span>
                   <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${BADGE[kind]}`}>
                     {kind === 'review' ? 'To confirm: ' : ''}
                     {STATUS_LABEL[s.status] ?? s.status}
@@ -357,10 +357,10 @@ export function TextbookConceptIntelligence({
 }
 
 const RUN_REASON: Record<string, string> = {
-  ai_unavailable: 'No AI provider is set up.',
-  ai_busy: 'The AI provider was busy or too slow. Retry in a moment.',
-  ai_budget: 'The paid AI request allowance for the run was used up. Retry failed sections to continue.',
-  ai_refused: 'The AI provider refused the request (HTTP 403). Check the key in AI Providers.',
+  ai_unavailable: 'No content service is set up.',
+  ai_busy: 'The content service was busy or too slow. Retry in a moment.',
+  ai_budget: 'The paid request allowance for the run was used up. Retry failed sections to continue.',
+  ai_refused: 'The content service refused the request (HTTP 403). Check the key in the provider settings.',
   no_valid_answer: 'The answer did not pass the quality checks.',
   source_too_short: 'Too little textbook text to write it reliably.',
   needs_source_evidence: 'Needs the textbook source text.',

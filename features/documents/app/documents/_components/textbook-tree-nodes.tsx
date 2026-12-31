@@ -12,7 +12,7 @@ const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outli
 const SOURCE_LABEL: Record<string, string> = {
   curriculum: 'Curriculum',
   textbook: 'Textbook',
-  ai_content: 'AI content',
+  ai_content: 'Generated content',
   other: 'Other source',
 };
 

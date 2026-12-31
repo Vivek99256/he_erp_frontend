@@ -11,6 +11,7 @@ const ALLOWED: Array<[RegExp, string[]]> = [
   [/^documents\/(curriculum|textbooks|extraction-worker\/status)$/, ['GET']],
   [/^documents\/\d+$/, ['GET', 'PUT', 'DELETE']],
   [/^documents\/\d+\/[a-z-]+(\/[a-z0-9_.-]+){0,3}$/i, ['GET', 'POST', 'PUT', 'DELETE']],
+  [/^documents\/\d+\/academic-chapters\/\d+\/extraction\/(topics|evidence)\/\d+$/, ['GET']],
   [/^(search\/parse|browse\/tree|tags|audit)$/, ['GET', 'POST']],
   [/^trash\/documents(\/\d+(\/restore)?)?$/, ['GET', 'POST', 'DELETE']],
   [/^curriculum\/chapter-mapping$/, ['GET', 'POST']],

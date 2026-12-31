@@ -67,18 +67,18 @@ export function TextbookFreshDialog({
         </DialogHeader>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
         <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
-          <li>It becomes a new version of this document. The earlier version, with its edits and AI suggestions, is kept and can be opened from Versions.</li>
+          <li>It becomes a new version of this document. The earlier version, with its edits and suggestions, is kept and can be opened from Versions.</li>
           <li>The new version starts empty: earlier edits, suggestions and concept keys are not carried over.</li>
           <li>Records already stored in the database, approvals and lesson plans are not changed. Nothing is stored until you review and approve the new version.</li>
           <li>If the new reading fails, the earlier version stays the working one.</li>
           <li className="font-medium text-amber-800">Unsaved edits in an open review are not saved by this. Save or close them first.</li>
         </ul>
         <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          <p>{options?.message ?? 'A normal fresh re-extraction may send requests to the paid AI provider. Choose extraction only to avoid any AI request.'}</p>
-          {options?.would_use_paid_ai ? <p className="mt-1">Up to {options.max_ai_requests} AI requests per run.</p> : null}
+          <p>{options?.message ?? 'A normal fresh re-extraction may send requests to the paid content service. Choose extraction only to avoid any paid request.'}</p>
+          {options?.would_use_paid_ai ? <p className="mt-1">Up to {options.max_ai_requests} paid requests per run.</p> : null}
           <label className="mt-2 flex items-start gap-2 font-medium">
             <input type="checkbox" className="mt-0.5" checked={extractionOnly} onChange={(e) => setExtractionOnly(e.target.checked)} />
-            <span>Extraction only: no AI request, and concept intelligence is not started automatically.</span>
+            <span>Extraction only: no paid request, and concept intelligence is not started automatically.</span>
           </label>
         </div>
         </div>

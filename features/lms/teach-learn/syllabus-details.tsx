@@ -11,8 +11,8 @@ const show = (v: number | null | undefined) => v ?? '-';
 
 const GROUPING = {
   syllabus: 'Topic headings and points as printed in the syllabus',
-  ai: 'AI-derived topic grouping of the text above',
-  mixed: 'Printed headings, with AI-derived grouping of the descriptive parts',
+  ai: 'Topic grouping of the text above',
+  mixed: 'Printed headings, with grouping of the descriptive parts',
   rules: 'The printed points, as listed',
 };
 
@@ -75,7 +75,7 @@ export function SyllabusDetails({ syllabus: s }: { syllabus: OfficialSyllabus })
                   <ul className="list-disc space-y-1 pl-5">
                     {u.topics.map((t) => (
                       <li key={t.name}>
-                        {t.name}{u.organised_by === 'mixed' && t.origin === 'ai' && ' (AI-derived)'}
+                        {t.name}{u.organised_by === 'mixed' && t.origin === 'ai' && ' (grouped)'}
                         <Concepts node={t} />
                         {!!t.subtopics?.length && <ul className="list-[circle] pl-5">{t.subtopics.map((sub) => <li key={sub.name}>{sub.name}<Concepts node={sub} /></li>)}</ul>}
                       </li>
@@ -94,7 +94,7 @@ export function SyllabusDetails({ syllabus: s }: { syllabus: OfficialSyllabus })
               <li key={i}>
                 {p.number ?? i + 1}. {p.text}{p.hours != null && <span className="text-text-secondary"> ({p.hours} hours)</span>}
                 <span className="block text-xs text-text-secondary">
-                  {p.unit != null ? `Unit ${p.unit} (matched by AI)${p.concepts?.length ? ` · ${p.concepts.join(' · ')}` : ''}` : 'Not matched to a unit'}
+                  {p.unit != null ? `Unit ${p.unit} (matched)${p.concepts?.length ? ` · ${p.concepts.join(' · ')}` : ''}` : 'Not matched to a unit'}
                 </span>
               </li>
             ))}

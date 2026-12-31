@@ -10,6 +10,11 @@ export interface CurriculumChapter {
   id: number; name: string; description: string | null;
   topics: { id: number; name: string; description: string | null }[];
   outcomes: { id: number; outcome: string; bloom_level: string }[];
+  verified_concepts?: VerifiedConcept[];
+}
+export interface VerifiedConcept {
+  name: string;
+  statements: { text: string; status: 'source_verified' | 'cross_verified'; sources: { title: string; url: string | null; page: number | null; quote: string }[] }[];
 }
 export interface SyllabusNode { name: string; origin?: 'syllabus' | 'ai'; concepts: { name: string; quote: string }[]; subtopics?: SyllabusNode[] }
 export interface OfficialSyllabus {

@@ -621,7 +621,7 @@ export function TextbookReviewDialog({
                 <div>
                   <h3 className="font-semibold text-slate-950">Proposed textbook changes</h3>
                   <p className="mt-1 text-slate-700">
-                    Only rows owned by this textbook will be added, updated, or hidden. Existing curriculum and AI records without this textbook source will remain unchanged.
+                    Only rows owned by this textbook will be added, updated, or hidden. Existing curriculum and generated records without this textbook source will remain unchanged.
                   </p>
                 </div>
                 <p className="text-slate-700">

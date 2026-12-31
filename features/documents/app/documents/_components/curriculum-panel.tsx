@@ -31,9 +31,12 @@ import { formatShortDateTime } from '@/features/documents/app/documents/_lib/ext
  */
 export function CurriculumPanel({
   onViewExtraction,
+  onViewChapters,
   reloadToken,
 }: {
   onViewExtraction: (documentId: number) => void;
+  /** College only: opens the document at its chapters. */
+  onViewChapters?: (documentId: number) => void;
   reloadToken: number;
 }) {
   const [rows, setRows] = useState<CurriculumRow[]>([]);
@@ -205,6 +208,11 @@ export function CurriculumPanel({
                         <Button variant="outline" size="sm" onClick={() => onViewExtraction(row.id)}>
                           <FileSearch className="size-3.5" /> View extraction
                         </Button>
+                        {onViewChapters && hasStoredCurriculum(row) && (
+                          <Button size="sm" onClick={() => onViewChapters(row.id)}>
+                            <BookOpenCheck className="size-3.5" /> Chapters &amp; intelligence
+                          </Button>
+                        )}
                         {row.curriculum.goals !== null && (
                           <Button variant="outline" size="sm" onClick={() => setReviewId(row.id)}>
                             <ListChecks className="size-3.5" /> Review curriculum data

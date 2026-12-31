@@ -15,12 +15,14 @@ import { EmptyState, ErrorState } from '@/components/ui/states';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FormDialog, run } from '@/features/exam/common';
 import { QuestionBank } from '@/features/lms/exam-screens';
+import { ChapterConcepts, ChapterTopics } from '@/features/lms/teach-learn/chapter-concepts';
 import { CourseCoherence } from '@/features/lms/teach-learn/course-coherence';
 import { CourseCurriculum } from '@/features/lms/teach-learn/course-curriculum';
 import { CourseLessonPlans } from '@/features/lms/teach-learn/course-lesson-plans';
 import { useLive } from '@/hooks/use-live';
 import { useSession } from '@/hooks/use-session';
-import { fetchOutline, saveChapter, saveContent, type Course, type Outline, type OutlineContent } from '@/services/lms';
+import { IdmsApi } from '@/features/documents/app/documents/_lib/idms-api';
+import { EXTRACTION_STATUS, fetchOutline, saveChapter, saveContent, type Course, type Outline, type OutlineContent } from '@/services/lms';
 
 /** LMS + PAL > Teach/Learn > Course catalog > Chapters of one course, with their classroom and teacher material. */
 
@@ -130,7 +132,9 @@ export function CourseChapters({ course, initialView = 'chapters', onBack }: { c
   const top = React.useRef<HTMLDivElement>(null);
   const [search, setSearch] = React.useState('');
   const [expanded, setExpanded] = React.useState<number | null>(null);
-  const [resource, setResource] = React.useState<{ chapterId: number; lane: Lane | 'questions' } | null>(null);
+  const [resource, setResource] = React.useState<{ chapterId: number; lane: Lane | 'questions' | 'concepts'; concept?: string } | null>(null);
+  // Which topics are unfolded, kept here so going back from a concept finds them as they were.
+  const [openTopics, setOpenTopics] = React.useState<string[]>([]);
   const [form, setForm] = React.useState<{ id: number | null; name: string; description: string; sort_order: string; show_hide: boolean; availability: boolean } | null>(null);
   const [saving, setSaving] = React.useState(false);
   const [view, setView] = React.useState<CourseView>(initialView);
@@ -151,6 +155,12 @@ export function CourseChapters({ course, initialView = 'chapters', onBack }: { c
   const planningMenu = session?.menus?.find((m) => m.link === 'lessonplanning.index')?.id;
   const canSeePlans = !!planningMenu || !!session?.menus?.some((m) => m.link === 'lessonplanningReport.index');
   const curriculumMenu = session?.menus?.find((m) => m.link === 'lms_curriculum.index')?.id;
+  const publish = async (documentId: number, chapterId: number) => {
+    if (!window.confirm('Publish this chapter to students?')) return;
+    setSaving(true);
+    await run(() => IdmsApi.publishAcademicChapter(documentId, chapterId), qc, KEYS, 'Chapter published');
+    setSaving(false);
+  };
   const nextOrder = String(chapters.reduce((m, c) => Math.max(m, c.sort_order), 0) + 1);
 
   const submit = async (e: React.FormEvent) => {
@@ -186,7 +196,19 @@ export function CourseChapters({ course, initialView = 'chapters', onBack }: { c
     const chapter = chapters[open];
     return (
       <div ref={top}>
-        {resource.lane === 'questions' ? (
+        {resource.lane === 'concepts' && chapter.extraction_document_id ? (
+          <div className="space-y-4">
+            <Crumbs items={[{ label: 'Teach / learn', onClick: onBack }, { label: `${course.subject} - ${course.standard}`, onClick: () => setResource(null) }, { label: 'Concepts' }]} />
+            <div className="flex items-center gap-3">
+              <Button variant="outline" size="sm" onClick={() => setResource(null)} aria-label="Back to chapters"><ArrowLeft aria-hidden /></Button>
+              <div className="min-w-0">
+                <h2 className="text-section text-navy">Concepts</h2>
+                <p className="text-sm text-text-secondary">Chapter {open + 1} · {chapter.name}</p>
+              </div>
+            </div>
+            <ChapterConcepts key={`${chapter.id}-${resource.concept}`} source={{ documentId: chapter.extraction_document_id, chapterId: chapter.id, subjectId: course.subject_id }} initialKey={resource.concept ?? ''} />
+          </div>
+        ) : resource.lane === 'concepts' ? null : resource.lane === 'questions' ? (
           <div className="space-y-4">
             <Crumbs items={[{ label: 'Teach / learn', onClick: onBack }, { label: `${course.subject} - ${course.standard}`, onClick: () => setResource(null) }, { label: 'Question Bank' }]} />
             <div className="flex items-center gap-3">
@@ -241,10 +263,11 @@ export function CourseChapters({ course, initialView = 'chapters', onBack }: { c
                             <ChevronDown className={`size-4.5 shrink-0 text-text-secondary transition-transform ${isOpen ? '' : '-rotate-90'}`} aria-hidden />
                             <span className="min-w-0">
                               <span className="block font-semibold text-navy">Chapter {number} · {c.name}</span>
-                              <span className="block text-support text-text-secondary">{count(c.topics.length, 'topic')} · {count(all.length, 'content item')}{c.visible ? '' : ' · Hidden'}</span>
+                              <span className="block text-support text-text-secondary">{count(c.topics.length, 'topic')} · {count(all.length, 'content item')}{c.extraction_status ? ` · ${EXTRACTION_STATUS[c.extraction_status]}` : c.visible ? '' : ' · Hidden'}</span>
                             </span>
                           </button>
                           <div className="flex flex-wrap items-center gap-2">
+                            {c.publishable && c.extraction_document_id && <Button size="sm" disabled={saving} onClick={() => publish(c.extraction_document_id!, c.id)}>Publish</Button>}
                             {(Object.keys(LANES) as Lane[]).map((lane) => (
                               <Button key={lane} size="sm" variant="outline" onClick={() => setResource({ chapterId: c.id, lane })}><FolderOpen aria-hidden />{LANES[lane].label} ({all.filter((x) => inLane(x, lane)).length})</Button>
                             ))}
@@ -261,16 +284,28 @@ export function CourseChapters({ course, initialView = 'chapters', onBack }: { c
                         {isOpen && (
                           <div className="space-y-2 border-t border-border p-4">
                             {c.description && <p className="text-sm text-text-secondary">{c.description}</p>}
-                            {c.topics.length === 0 ? <p className="text-sm text-text-secondary">No topics have been added to this chapter.</p> : (
-                              <ol className="space-y-2">
-                                {c.topics.map((t, i) => (
-                                  <li key={t.id}>
-                                    <p className="text-sm font-medium text-navy">{number}.{i + 1} {t.name}</p>
-                                    {t.sub_topics.length > 0 && <ul className="mt-1 space-y-0.5 border-l border-border pl-3">{t.sub_topics.map((s) => <li key={s.id} className="text-sm">{s.name}</li>)}</ul>}
-                                  </li>
-                                ))}
-                              </ol>
-                            )}
+                            {(() => {
+                              const plain = c.topics.length === 0 ? <p className="text-sm text-text-secondary">No topics have been added to this chapter.</p> : (
+                              <ol className="space-y-2">
+                                {c.topics.map((t, i) => (
+                                  <li key={t.id}>
+                                    <p className="text-sm font-medium text-navy">{number}.{i + 1} {t.name}</p>
+                                    {t.sub_topics.length > 0 && <ul className="mt-1 space-y-0.5 border-l border-border pl-3">{t.sub_topics.map((s) => <li key={s.id} className="text-sm">{s.name}</li>)}</ul>}
+                                  </li>
+                                ))}
+                              </ol>
+                            );
+                              if (!c.extraction_document_id) return plain;
+                              return (
+                                <ChapterTopics
+                                  source={{ documentId: c.extraction_document_id, chapterId: c.id, subjectId: course.subject_id }}
+                                  open={openTopics.filter((k) => k.startsWith(`${c.id}:`)).map((k) => Number(k.split(':')[1]))}
+                                  onToggle={(i) => setOpenTopics((all) => all.includes(`${c.id}:${i}`) ? all.filter((k) => k !== `${c.id}:${i}`) : [...all, `${c.id}:${i}`])}
+                                  onOpen={(key) => setResource({ chapterId: c.id, lane: 'concepts', concept: key })}
+                                  fallback={plain}
+                                />
+                              );
+                            })()}
                           </div>
                         )}
                       </Card>

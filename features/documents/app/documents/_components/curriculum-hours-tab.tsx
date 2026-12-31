@@ -91,11 +91,11 @@ export function CurriculumHoursTab({ view, actions, selection, onPeriod, onPract
         return (
           <div className="flex flex-wrap items-center gap-3 rounded border border-fuchsia-200 bg-fuchsia-50 px-3 py-2 text-xs text-slate-800">
             <p className="min-w-0 flex-1">
-              {estimated > 0 ? `${estimated} unit(s) have periods estimated by AI because the PDF prints none. They are estimates: check each one.` : `${missing} unit(s) print no periods or hours. The AI can estimate periods for them; you can still type your own.`}
+              {estimated > 0 ? `${estimated} unit(s) have estimated periods because the PDF prints none. They are estimates: check each one.` : `${missing} unit(s) print no periods or hours. Periods can be estimated for them; you can still type your own.`}
             </p>
             {!actions.readOnly && onEstimate && (
               <Button size="sm" variant="outline" disabled={actions.busy || estimating} onClick={() => onEstimate(estimated > 0)}>
-                {estimated > 0 ? 'Estimate again' : 'Estimate periods with AI'}
+                {estimated > 0 ? 'Estimate again' : 'Estimate periods'}
               </Button>
             )}
             {estimateNotice && <InlineMessage type={estimateNotice.tone} text={estimateNotice.text} />}
@@ -172,7 +172,7 @@ export function CurriculumHoursTab({ view, actions, selection, onPeriod, onPract
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums">
                   {th.resolved?.periods ?? periodsText(th.required_periods, minutes)}
-                  {th.duration_source === 'ai_estimated' && <p className="text-[11px] text-fuchsia-700">AI estimate</p>}
+                  {th.duration_source === 'ai_estimated' && <p className="text-[11px] text-fuchsia-700">Estimate</p>}
                 </td>
                 <td className="max-w-[220px] px-3 py-2 text-[11px] text-slate-600">
                   {th.resolved?.note ?? th.calculation_note ?? (th.resolved ? 'Not enough information to calculate.' : '–')}
