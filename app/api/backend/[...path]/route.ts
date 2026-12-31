@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { backendFetch, backendLive, SESSION_COOKIE, TOKEN_COOKIE } from '@/lib/backend';
 import { crud, type AllowedRoute } from '@/lib/screen-modules/allowed';
 import * as pbasModule from '@/lib/screen-modules/pbas';
+import * as careerModule from '@/lib/screen-modules/career';
 import * as commModule from '@/lib/screen-modules/comm';
 import * as adminModule from '@/lib/screen-modules/admin';
 import * as peopleModule from '@/lib/screen-modules/people';
@@ -653,7 +654,7 @@ const ALLOWED: AllowedRoute[] = [
   { pattern: /^internships\/records\/\d+\/complete$/, methods: ['POST'] },
   { pattern: /^internships\/student-hub$/, methods: ['GET'] },
 
-  ...pbasModule.allowed, ...commModule.allowed, ...adminModule.allowed, ...peopleModule.allowed, ...setupModule.allowed, ...placementModule.allowed, ...deskModule.allowed, ...formBuilderModule.allowed,
+  ...pbasModule.allowed, ...commModule.allowed, ...adminModule.allowed, ...peopleModule.allowed, ...setupModule.allowed, ...placementModule.allowed, ...deskModule.allowed, ...formBuilderModule.allowed, ...careerModule.allowed,
 ];
 
 async function forward(req: Request, ctx: { params: Promise<{ path: string[] }> }, method: 'GET' | 'POST' | 'PUT' | 'DELETE') {

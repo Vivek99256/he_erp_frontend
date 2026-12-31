@@ -22,10 +22,12 @@ export interface MenuItem {
   legacy?: string;
   /** Live menu only: operation id of the screen already built for this page, if any. */
   opId?: string;
+  /** Old sub-menu names of a regrouped module, so its Reports tab still finds their reports. */
+  reportLabels?: string[];
 }
 
 /** One entry of the menu tree returned by Laravel (GET /api/v1/auth/me -> menus), already rights-filtered. */
-export interface ApiMenu { id: number; parent_id: number | null; level: 1 | 2 | 3; name: string; link: string | null; icon?: string | null; sort_order: number; has_children: boolean; menu_type?: string | null }
+export interface ApiMenu { id: number; parent_id: number | null; level: 1 | 2 | 3; name: string; link: string | null; icon?: string | null; sort_order: number; has_children: boolean; menu_type?: string | null; report_labels?: string[] }
 
 /** Right-hand master menu group for one level 2 menu (Laravel rightside_menumaster). Child id = menu id of the page. */
 export interface RightMenuGroup { id: number; name: string; icon?: string | null; children: { id: number; name: string; link: string | null }[] }
