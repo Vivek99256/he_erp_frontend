@@ -9,6 +9,7 @@ import * as placementModule from '@/lib/screen-modules/placement';
 import * as deskModule from '@/lib/screen-modules/desk';
 import * as formBuilderModule from '@/lib/screen-modules/formbuilder';
 import * as brainModule from '@/lib/screen-modules/brain';
+import * as careerModule from '@/lib/screen-modules/career';
 
 /**
  * Menu from the Laravel API (GET /api/v1/auth/me -> menus). Laravel already filtered it by the user's rights,
@@ -18,7 +19,7 @@ import * as brainModule from '@/lib/screen-modules/brain';
 
 /** Legacy Laravel route name -> operation id of a screen already built in this frontend. Unmapped pages show "not built yet". */
 export const liveScreens: Record<string, string> = {
-  ...pbasModule.links, ...commModule.links, ...adminModule.links, ...peopleModule.links, ...setupModule.links, ...placementModule.links, ...deskModule.links, ...formBuilderModule.links, ...brainModule.links,
+  ...pbasModule.links, ...commModule.links, ...adminModule.links, ...peopleModule.links, ...setupModule.links, ...placementModule.links, ...deskModule.links, ...formBuilderModule.links, ...brainModule.links, ...careerModule.links,
   // Wave 1: Students Operations & Master Setup
   'search_student.index': 'academics.students.directory',
   'add_student.index': 'academics.students.add',
@@ -411,6 +412,7 @@ export const liveScreens: Record<string, string> = {
 
 // Legacy menu icons are font classes ("mdi mdi-bus fa-fw", "teacher"). Map by keyword to the icon names we ship.
 const ICON_RULES: [RegExp, string][] = [
+  [/career counsel/i, 'Target'],
   [/currency-inr|fees|rupee/i, 'IndianRupee'], [/school|institute/i, 'School'], [/student/i, 'GraduationCap'], [/teacher|lecturer|user/i, 'Users'],
   [/bus|transport/i, 'Bus'], [/hotel|hostel/i, 'BedDouble'], [/calendar/i, 'CalendarDays'], [/report|file-chart|chart/i, 'BarChart3'],
   [/content-paste|exam/i, 'ClipboardCheck'], [/inventory|pie/i, 'Boxes'], [/library|book/i, 'Library'], [/hrms|hr\b/i, 'Briefcase'],
@@ -432,7 +434,7 @@ function build(menus: ApiMenu[]): MenuItem[] {
   const walk = (pid: number | null) => sorted(pid).forEach((m, i) => {
     const href = firstPage(m);
     if (!href) return;
-    out.push({ id: String(m.id), parentId: pid === null ? null : String(pid), level: m.level, label: m.name, icon: iconName(m), href, order: i, legacy: m.link ?? undefined, opId: m.link ? liveScreens[m.link] : undefined });
+    out.push({ id: String(m.id), parentId: pid === null ? null : String(pid), level: m.level, label: m.name, icon: iconName(m), href, order: i, legacy: m.link ?? undefined, opId: m.link ? liveScreens[m.link] : undefined, reportLabels: m.report_labels });
     walk(m.id);
   });
   walk(null);

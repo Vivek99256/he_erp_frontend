@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { backendFetch, backendLive, SESSION_COOKIE, TOKEN_COOKIE } from '@/lib/backend';
 import { toYearLabel } from '@/lib/years';
+import { arrangeMenus } from '@/lib/menu-layout';
 import { mockRolePermissions, roleForProfile, roleLabels } from '@/config/permissions';
 import type { RoleId, Session } from '@/types';
 
@@ -22,6 +23,7 @@ async function liveSession(): Promise<Response> {
   const d = r.json.data;
   const isGroupAdmin = !!d.user.is_group_admin;
   const role = roleForProfile(d.user.profile, isGroupAdmin);
+  const { menus, rightMenus } = arrangeMenus(d.menus ?? [], d.right_menus && !Array.isArray(d.right_menus) ? d.right_menus : {});
   const body: Session = {
     live: true,
     user: { id: String(d.user.id), name: d.user.name, email: d.user.email, role, roleLabel: d.user.profile ?? roleLabels[role] },
@@ -38,8 +40,8 @@ async function liveSession(): Promise<Response> {
       instituteId: String(t.institute_id),
     })),
     defaultTermId: d.term_id != null ? String(d.term_id) : undefined,
-    menus: d.menus,
-    rightMenus: d.right_menus && !Array.isArray(d.right_menus) ? d.right_menus : {},
+    menus,
+    rightMenus,
     group: d.group ? { id: String(d.group.id), name: d.group.name ?? 'Institute group', isGroupAdmin } : undefined,
   };
   return NextResponse.json(body);

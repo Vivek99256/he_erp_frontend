@@ -119,7 +119,7 @@ export function NaacReportScreen() {
           </Card>
         ))}
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent title="Edit criterion" size="lg">{editing !== null && <NaacMetricEditor id={editing} />}</DialogContent>
+        <DialogContent title="Edit criterion" size="lg">{editing !== null && <NaacMetricEditor id={editing} onRemoved={() => setEditing(null)} />}</DialogContent>
       </Dialog>
     </div>
   );

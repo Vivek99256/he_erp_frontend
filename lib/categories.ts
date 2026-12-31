@@ -104,7 +104,7 @@ const NOISE_WORDS = /\b(reports?|management|system|modules?|setup|digital|docume
 
 const SYNONYM_GROUPS: readonly (readonly string[])[] = [
   ['fee', 'fees'],
-  ['student', 'students'],
+  ['student', 'students', 'student academics'],
   ['admission', 'admissions', 'enquiry', 'enquiries'],
   ['exam', 'exams', 'examination', 'result', 'results'],
   ['transport', 'transportation'],
@@ -223,11 +223,11 @@ export function findModuleReports(items: MenuItem[], l2: MenuItem): MenuItem[] {
       .filter((i) => i.level === 2 && i.parentId && reportsL1Ids.has(i.parentId))
       .sort(byOrder);
 
-    const byL2 = collectMatchedReports(mainItems, reportGroups, candidateKeys(l2.label));
+    const l2Keys = [l2.label, ...(l2.reportLabels ?? [])].flatMap(candidateKeys);
+    const byL2 = collectMatchedReports(mainItems, reportGroups, l2Keys);
     if (byL2.length > 0) return byL2;
 
     // Fallback: match individual Level 3 report items whose label or legacy route mentions the module key (e.g. attendance).
-    const l2Keys = candidateKeys(l2.label);
     const reportGroupIds = new Set(reportGroups.map((g) => g.id));
     const itemMatches = mainItems
       .filter((i) => i.parentId && reportGroupIds.has(i.parentId))

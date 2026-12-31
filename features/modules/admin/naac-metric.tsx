@@ -11,7 +11,7 @@ import { ErrorState } from '@/components/ui/states';
 import { Loading } from '@/features/finance/deposit/common';
 import { ConfirmDelete } from '@/features/transport/master-screen';
 import { useLive } from '@/hooks/use-live';
-import { addNaacDocument, deleteNaacUpload, fetchNaacMetric, removeNaacDocument, saveNaacDocument, saveNaacMetric, type NaacDocument, type NaacMetric } from '@/services/admin-naac';
+import { addNaacDocument, addNaacStandard, deleteNaacUpload, fetchNaacMetric, removeNaacDocument, removeNaacStandard, saveNaacDocument, saveNaacMetric, type NaacDocument, type NaacMetric } from '@/services/admin-naac';
 import { toast } from '@/stores/toast-store';
 import { saveFailed, type Errors } from './common';
 import { HtmlEditor } from './html-editor';
@@ -29,12 +29,12 @@ const base64 = (file: File) => new Promise<string>((resolve, reject) => {
 });
 
 /** Score, write-up and documents of one criterion. */
-export function NaacMetricEditor({ id }: { id: number }) {
+export function NaacMetricEditor({ id, onRemoved }: { id: number; onRemoved: () => void }) {
   const { ready, institute_id } = useLive();
   const q = useQuery({ queryKey: ['live', 'naac-metric', institute_id, id], queryFn: () => fetchNaacMetric(id), enabled: ready, staleTime: 0, gcTime: 0, retry: false, refetchOnWindowFocus: false });
   if (!ready || q.isLoading) return <Loading />;
   if (q.error || !q.data) return <ErrorState description={(q.error as Error)?.message ?? 'Could not load'} onRetry={() => q.refetch()} />;
-  return <Editor key={`${q.data.id}:${institute_id}`} metric={q.data} />;
+  return <Editor key={`${q.data.id}:${institute_id}`} metric={q.data} onRemoved={onRemoved} />;
 }
 
 function useNaacRefresh() {
@@ -42,7 +42,7 @@ function useNaacRefresh() {
   return () => ['naac-metric', 'naac-tree', 'naac-score', 'naac-report'].forEach((k) => qc.invalidateQueries({ queryKey: ['live', k] }));
 }
 
-function Editor({ metric }: { metric: NaacMetric }) {
+function Editor({ metric, onRemoved }: { metric: NaacMetric; onRemoved: () => void }) {
   const refresh = useNaacRefresh();
   const [details, setDetails] = React.useState(metric.details);
   const [score, setScore] = React.useState(metric.score === null ? '' : String(metric.score));
@@ -78,7 +78,53 @@ function Editor({ metric }: { metric: NaacMetric }) {
         <div className="flex justify-end"><Button onClick={save} loading={saving} disabled={!dirty}>Save write-up and score</Button></div>
       </Card>
       <Documents metric={metric} />
+      <Standards metric={metric} onRemoved={onRemoved} />
     </div>
+  );
+}
+
+/** Adds a standard under this one (the criteria list ships with metrics for Criterion I only). */
+function Standards({ metric, onRemoved }: { metric: NaacMetric; onRemoved: () => void }) {
+  const refresh = useNaacRefresh();
+  const qc = useQueryClient();
+  const [title, setTitle] = React.useState('');
+  const [description, setDescription] = React.useState('');
+  const [errors, setErrors] = React.useState<Errors>({});
+  const [adding, setAdding] = React.useState(false);
+  const [confirm, setConfirm] = React.useState(false);
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) { setErrors({ title: 'Enter the title.' }); return; }
+    setAdding(true);
+    setErrors({});
+    try { toast.success('Added', (await addNaacStandard(metric.id, { title: title.trim(), description: description.trim() })).message); setTitle(''); setDescription(''); refresh(); } catch (err) { saveFailed(err, setErrors, 'Not added'); } finally { setAdding(false); }
+  };
+  if (metric.level >= 4 && !metric.own) return null;
+
+  return (
+    <Card className="space-y-3 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h4 className="text-sm font-semibold text-navy">Standards under this one</h4>
+          <p className="text-support text-text-secondary">A standard you add here is seen by your institute only.</p>
+        </div>
+        {metric.own && <Button size="sm" variant="ghost" onClick={() => setConfirm(true)}><Trash2 className="size-3.5 text-danger-fg" />Delete this standard</Button>}
+      </div>
+      {metric.level < 4 && (
+        <form onSubmit={add} className="flex flex-wrap items-end gap-2">
+          <div className="w-48"><Field label="Title" error={errors.title}>{(a) => <Input {...a} maxLength={255} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. 2.1.1 QnM" />}</Field></div>
+          <div className="min-w-56 flex-1"><Field label="Description" error={errors.description}>{(a) => <Input {...a} maxLength={10000} value={description} onChange={(e) => setDescription(e.target.value)} />}</Field></div>
+          <Button type="submit" variant="outline" loading={adding}><Plus className="size-3.5" />Add standard</Button>
+        </form>
+      )}
+      <ConfirmDelete open={confirm} noun="standard" onClose={() => setConfirm(false)} onConfirm={async () => {
+        try {
+          toast.success('Deleted', (await removeNaacStandard(metric.id)).message);
+          onRemoved();
+          ['naac-tree', 'naac-score', 'naac-report'].forEach((k) => qc.invalidateQueries({ queryKey: ['live', k] }));
+        } catch (err) { toast.error('Not deleted', (err as Error).message); }
+      }} />
+    </Card>
   );
 }
 
