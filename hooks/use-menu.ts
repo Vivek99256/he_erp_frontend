@@ -6,6 +6,7 @@ import { resolveNav, visibleMenu, type ResolvedNav } from '@/lib/navigation';
 import { resolveLiveNav, splitMenus } from '@/lib/live-menu';
 import { CATEGORY_BY_KEY, categoryHref, categoryNavId, isCategoryKey, parseCategoryPath, type AnyCategoryKey } from '@/lib/categories';
 import type { MenuItem } from '@/types';
+import { withBrainMenu } from '@/lib/screen-modules/brain';
 import { useSession } from './use-session';
 import { useUIStore } from '@/stores/ui-store';
 
@@ -50,7 +51,7 @@ export function useMenu() {
   const { data, isLoading } = useSession();
   const rememberRoute = useUIStore((s) => s.rememberRoute);
   const live = !!data?.live;
-  const split = useMemo(() => (live ? splitMenus(data?.menus ?? []) : null), [data?.menus, live]);
+  const split = useMemo(() => (live ? splitMenus(withBrainMenu(data?.menus ?? [], data?.user.roleLabel)) : null), [data?.menus, data?.user.roleLabel, live]);
   const items = useMemo(() => (!data ? [] : split ? split.all : visibleMenu(menuConfig, data.permissions)), [data, split]);
   const nav = useMemo<ResolvedMenuNav>(() => {
     const catNav = resolveCategoryRoute(items, pathname);

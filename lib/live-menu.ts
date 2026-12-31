@@ -8,6 +8,7 @@ import * as setupModule from '@/lib/screen-modules/setup';
 import * as placementModule from '@/lib/screen-modules/placement';
 import * as deskModule from '@/lib/screen-modules/desk';
 import * as formBuilderModule from '@/lib/screen-modules/formbuilder';
+import * as brainModule from '@/lib/screen-modules/brain';
 
 /**
  * Menu from the Laravel API (GET /api/v1/auth/me -> menus). Laravel already filtered it by the user's rights,
@@ -17,7 +18,7 @@ import * as formBuilderModule from '@/lib/screen-modules/formbuilder';
 
 /** Legacy Laravel route name -> operation id of a screen already built in this frontend. Unmapped pages show "not built yet". */
 export const liveScreens: Record<string, string> = {
-  ...pbasModule.links, ...commModule.links, ...adminModule.links, ...peopleModule.links, ...setupModule.links, ...placementModule.links, ...deskModule.links, ...formBuilderModule.links,
+  ...pbasModule.links, ...commModule.links, ...adminModule.links, ...peopleModule.links, ...setupModule.links, ...placementModule.links, ...deskModule.links, ...formBuilderModule.links, ...brainModule.links,
   // Wave 1: Students Operations & Master Setup
   'search_student.index': 'academics.students.directory',
   'add_student.index': 'academics.students.add',

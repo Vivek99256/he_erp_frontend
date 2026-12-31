@@ -10,6 +10,7 @@ import * as setupModule from '@/lib/screen-modules/setup';
 import * as placementModule from '@/lib/screen-modules/placement';
 import * as deskModule from '@/lib/screen-modules/desk';
 import * as formBuilderModule from '@/lib/screen-modules/formbuilder';
+import * as brainModule from '@/lib/screen-modules/brain';
 import { forwardDocument, isDocumentPath } from '@/lib/documents-proxy';
 
 /**
@@ -19,6 +20,7 @@ import { forwardDocument, isDocumentPath } from '@/lib/documents-proxy';
  */
 export const dynamic = 'force-dynamic';
 const ALLOWED: AllowedRoute[] = [
+  ...brainModule.allowed,
   { pattern: /^dashboard\/(summary|boxes)$/, methods: ['GET'] },
   { pattern: /^assistant\/chats$/, methods: ['GET'] },
   { pattern: /^assistant\/chats\/[a-z0-9-]{6,40}$/, methods: ['PUT', 'DELETE'] },

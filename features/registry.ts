@@ -42,6 +42,7 @@ import { setupScreens } from './modules/setup/screens';
 import { placementScreens } from './modules/placement/screens';
 import { deskScreens } from './modules/desk/screens';
 import { formBuilderScreens } from './modules/formbuilder/screens';
+import { brainScreens } from './brain/screens';
 
 /**
  * Screen registry: operation id (`<module>.<submenu>.<operation>`) -> ScreenSpec.
@@ -51,5 +52,5 @@ import { formBuilderScreens } from './modules/formbuilder/screens';
 export const screens: ScreenMap = {
   ...overviewScreens, ...academicsScreens, ...examinationScreens, ...financeScreens, ...hrScreens, ...campusScreens,
   ...careerScreens, ...internshipScreens, ...transportScreens, ...hostelScreens, ...libraryScreens, ...reportScreens, ...hrmsLiveScreens, ...examLiveScreens, ...obeLiveScreens, ...depositLiveScreens, ...timetableLiveScreens, ...inventoryLiveScreens, ...lmsLiveScreens, ...officeLiveScreens, ...academicMastersLiveScreens, ...admissionScreens, ...learningScreens, ...qualityScreens, ...administrationScreens, ...platformScreens,
-  ...pbasScreens, ...commScreens, ...adminScreens, ...peopleScreens, ...setupScreens, ...placementScreens, ...deskScreens, ...formBuilderScreens, ...competencyScreens, ...talentScreens, ...staffLmsScreens, ...expenseScreens, ...workScreens, ...recordScreens, ...salesScreens, ...toolScreens, ...hritScreens,
+  ...pbasScreens, ...commScreens, ...adminScreens, ...peopleScreens, ...setupScreens, ...placementScreens, ...deskScreens, ...formBuilderScreens, ...competencyScreens, ...talentScreens, ...staffLmsScreens, ...expenseScreens, ...workScreens, ...recordScreens, ...salesScreens, ...toolScreens, ...hritScreens, ...brainScreens,
 };
