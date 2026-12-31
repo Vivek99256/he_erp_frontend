@@ -3,7 +3,7 @@ import { AlertTriangle } from 'lucide-react';
 import { CHAPTER_STORAGE_BADGE, CHAPTER_STORAGE_LABEL, COVERAGE_BADGE, COVERAGE_LABEL, numText, type Coverage, type TextbookSummary } from '../_lib/textbook-helpers';
 import type { ChapterDatabase } from '../_lib/textbook-schemas';
 
-const SOURCE_LABEL: Record<string, string> = { curriculum: 'From curriculum', textbook: 'From textbooks', ai_content: 'From AI content', other: 'Other sources' };
+const SOURCE_LABEL: Record<string, string> = { curriculum: 'From curriculum', textbook: 'From textbooks', ai_content: 'From generated content', other: 'Other sources' };
 
 const INTELLIGENCE_STATE_LABEL = {
   not_stored: 'Not stored',

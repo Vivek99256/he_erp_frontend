@@ -7,7 +7,7 @@ const LABEL: Record<SourceType, string> = {
   extracted: 'PDF extracted',
   existing: 'Existing',
   derived: 'Rule-based generated',
-  ai_generated: 'AI generated',
+  ai_generated: 'Suggested',
   calculated: 'Calculated',
   manual: 'Manually added',
 };
@@ -25,7 +25,7 @@ export function SourceBadge({ type, rule, pending }: { type?: SourceType | null;
   const t: SourceType = type ?? 'extracted';
   return (
     <span className={`inline-flex whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] font-medium ${STYLE[t]}`} title={rule ? `Rule: ${rule}` : undefined}>
-      {t === 'ai_generated' && pending ? 'AI generated – needs review' : LABEL[t]}
+      {t === 'ai_generated' && pending ? 'Suggested – needs review' : LABEL[t]}
     </span>
   );
 }

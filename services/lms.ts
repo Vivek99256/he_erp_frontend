@@ -10,9 +10,11 @@ export interface LmsLookups {
 }
 export interface Course { standard_id: number; standard: string; grade_id: number | null; section: string | null; subject_id: number; subject: string; category: string; chapters: number; contents: number; covered_chapters: number }
 export interface OutlineContent { id: number; title: string; category: string | null; type: string | null; link: string | null }
+export type ExtractionStatus = 'processing' | 'stored' | 'incomplete' | 'published';
+export const EXTRACTION_STATUS: Record<ExtractionStatus, string> = { processing: 'Processing', stored: 'Stored', incomplete: 'Incomplete', published: 'Published' };
 export interface Outline {
   subject: string; standard: string;
-  chapters: { id: number; name: string; description: string | null; visible: boolean; sort_order: number; available: boolean; questions: number; contents: OutlineContent[];
+  chapters: { id: number; name: string; description: string | null; visible: boolean; sort_order: number; available: boolean; questions: number; extraction_document_id?: number | null; extraction_status?: ExtractionStatus | null; publishable?: boolean; contents: OutlineContent[];
     topics: { id: number; name: string; contents: OutlineContent[]; sub_topics: { id: number; name: string; contents: OutlineContent[] }[] }[] }[];
 }
 export interface ChapterRow { id: number; standard_id: number; subject_id: number; name: string; description: string; availability: boolean; show_hide: boolean; sort_order: number; topics: number; contents: number }

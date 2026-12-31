@@ -11,10 +11,10 @@ import type { TextbookReview } from '../_lib/textbook-schemas';
 type Completeness = NonNullable<TextbookReview['completeness']>;
 
 const REASON_LABEL: Record<string, string> = {
-  ai_unavailable: 'No AI provider is set up',
-  ai_refused: 'The AI provider refused the request (HTTP 403); check the key',
-  ai_busy: 'The AI provider was busy or refused the request; retry in a moment',
-  ai_budget: 'The paid AI request allowance for the run was used up; press Retry failed sections to continue',
+  ai_unavailable: 'No content service is set up',
+  ai_refused: 'The content service refused the request (HTTP 403); check the key',
+  ai_busy: 'The content service was busy or refused the request; retry in a moment',
+  ai_budget: 'The paid request allowance for the run was used up; press Retry failed sections to continue',
   no_valid_answer: 'The answer did not pass the quality checks',
   source_too_short: 'Too little textbook text to write it reliably',
   needs_source_evidence: 'Needs the textbook source text',
@@ -92,7 +92,7 @@ export function TextbookCompletenessPanel({
         ))}
       </dl>
       <p className="text-[11px] text-slate-500">
-        Generated items are suggestions written from the textbook text and approved curriculum. They stay marked as AI generated and are not stored until you confirm or edit them.
+        Generated items are suggestions written from the textbook text and approved curriculum. They stay marked as suggestions and are not stored until you confirm or edit them.
       </p>
       {gaps.length > 0 && (
         <details className="rounded border border-slate-200 p-2">

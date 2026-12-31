@@ -428,25 +428,19 @@ export type AcademicResourceEdit = {
 export type AcademicChapter = {
   id: number;
   name: string;
-  topics: string[];
+  topic_count: number;
   run: {
     status: string;
     stage: string | null;
-    validation_status: string;
-    stages: Record<string, { status: string; note?: string }>;
-    attempts: number;
-    tokens: number;
-    duration_ms: number;
-    error: string | null;
     hidden: boolean;
-    knowledge: {
-      coverage: number;
-      covered: string[];
-      partial: string[];
-      missing: string[];
-      blockers: string[];
-      complete: boolean;
-    } | null;
+    error: string | null;
+    coverage: number | null;
+    concepts: number | null;
+    stored: number | null;
+    pending: number | null;
+    sections_filled: number | null;
+    sections_total: number | null;
+    reviewable: boolean; label: 'processing' | 'stored' | 'incomplete' | 'published';
   } | null;
 };
 
@@ -465,15 +459,73 @@ export type ChapterSource = { title: string; file?: File; url?: string; license?
 
 export type AcademicChapterPlan = { units: AcademicUnit[]; existing_chapters: { id: number; name: string; subject_id: number }[] };
 
-export type ChapterKnowledge = {
-  coverage: number;
-  topics: {
-    topic: string;
-    coverage: 'covered' | 'partial' | 'missing';
-    items: { id: string; type: string; text: string; resource_id: number; page: number | null; section: string | null }[];
-  }[];
+export type VerificationStatus = 'source_verified' | 'cross_verified' | 'ai_derived' | 'needs_review' | 'conflict' | 'official_curriculum' | 'pending_verification';
+
+export type ClaimSource = { source_id: number; title: string; url: string | null; page: number | null; quote: string; why?: string };
+
+/** One statement of academic knowledge, with what the sources say about it. */
+export type ChapterClaim = {
+  id: string;
+  concept: string;
+  section: string;
+  text: string;
+  status: VerificationStatus;
+  reason: string | null;
+  evidence: ClaimSource[];
+  conflict: ClaimSource | null;
+  decision: 'approve' | 'reject' | null;
+  can_approve: boolean;
+};
+
+export type ChapterProgress = { id: number; status: string; stage: string | null };
+
+export type Paged<T> = { data: T[]; total: number; page: number; last_page: number };
+
+/** The extraction review of one chapter, as it is when the review opens. */
+export type ChapterReviewSummary = {
+  chapter: { id: number; name: string; unit: string; subject: string };
+  run: { status: string; stage: string | null; validation_status: string; hidden: boolean };
+  knowledge: { coverage: number; covered: string[]; partial: string[]; missing: string[]; blockers: string[]; complete: boolean } | null;
+  topics: { index: number; name: string; coverage: 'covered' | 'partial' | 'missing' | null; concepts: number; verified: number }[];
+  concept_names: string[];
+  open_claims: number;
+  unapplied: number;
+  excluded: string[];
+  merged: { from: string; into: string }[];
+  can: { edit: boolean; apply: boolean; decide_knowledge: boolean; approve_knowledge: boolean; add_source: boolean; publish: boolean };
+};
+
+export type ReviewConceptRow = {
+  key: string;
+  name: string;
+  verified: boolean;
+  filled: number;
+  total: number;
+  open_claims: number;
+  excluded: boolean;
+  merge_into: string | null;
+};
+
+export type ReviewConceptDetail = {
+  key: string;
+  name: string;
+  verified: boolean;
+  sections: { key: string; label: string; items: Record<string, unknown>[] }[];
+};
+
+export type ChapterEvidence = Paged<{ id: string; type: string; text: string; resource_id: number; page: number | null; section: string | null }> & {
   sources: { id: number; title: string; url: string | null; licence: string }[];
-  validation?: { status: string; reasons: string[] };
+};
+
+export type ChapterDiagnostics = {
+  attempts: number;
+  tokens: number;
+  duration_ms: number;
+  error: string | null;
+  steps: { name: string; status: string | null; note: string | null; attempts: number; tokens: number; ms: number; credits: number }[];
+  rejected: { title: string; url: string; reason: string }[];
+  missing: Record<string, string[]>;
+  errors: string[];
 };
 
 /** Status of a background Concept Intelligence generation run. */
@@ -706,6 +758,20 @@ export const IdmsApi = {
     });
   },
 
+  /** Looks for an openly licensed copy of a cited book. */
+  async findAcademicResourceCopy(id: number, resourceId: number) {
+    return requestApi<{ found: boolean; message: string; data: AcademicResource[] }>(`/documents/${id}/academic-resources/${resourceId}/find`, { method: 'POST' });
+  },
+
+  /** The institute's own copy, given as the address of a PDF it may use. */
+  async linkAcademicResource(id: number, resourceId: number, url: string) {
+    return requestApi<{ message: string; data: AcademicResource[] }>(`/documents/${id}/academic-resources/${resourceId}/link`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url, rights_confirmed: true }),
+    });
+  },
+
   async attachAcademicResourceFile(id: number, resourceId: number, file: File) {
     const session = buildSessionContext();
     const form = new FormData();
@@ -737,18 +803,22 @@ export const IdmsApi = {
     }
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (session.token) headers.Authorization = `Bearer ${session.token}`;
-    const res = await fetch(`${session.baseUrl || ''}/api/backend/documents/${id}/academic-chapters/${chapterId}/resource`, { method: 'POST', headers, body: form });
+    const res = await fetch(`${session.baseUrl || ''}/api/backend/documents/${id}/academic-chapters/${chapterId}/resource?view=summary`, { method: 'POST', headers, body: form });
     const json = await res.json().catch(() => ({}));
     if (!res.ok || json.status === 0) throw new Error(json.message || 'Could not add the source.');
     return json as { message: string; data: AcademicChapterPlan };
   },
 
   async getAcademicChapters(id: number) {
-    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters`);
+    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters?view=summary`);
+  },
+
+  async getChapterProgress(id: number) {
+    return requestApi<{ data: ChapterProgress[] }>(`/documents/${id}/academic-chapters/progress`);
   },
 
   async saveAcademicChapters(id: number, body: { unit_key: string; chapter_id?: number; chapters?: { name: string; topics: string[] }[] }) {
-    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters`, {
+    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters?view=summary`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -756,27 +826,46 @@ export const IdmsApi = {
   },
 
   async processAcademicChapters(id: number, subjectId: number, chapterIds: number[]) {
-    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters/process`, {
+    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters/process?view=summary`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ subject_id: subjectId, chapter_ids: chapterIds }),
     });
   },
 
-  async getChapterKnowledge(id: number, chapterId: number, subjectId: number) {
-    return requestApi<{ data: ChapterKnowledge }>(`/documents/${id}/academic-chapters/${chapterId}/knowledge?subject_id=${subjectId}`);
+  /** One part of a chapter's extraction review: '' for the summary, or e.g. 'topics/0'. Reading never starts processing. */
+  async getChapterReview<T>(id: number, chapterId: number, subjectId: number, part = '', query: Record<string, string | number> = {}) {
+    const q = new URLSearchParams({ subject_id: String(subjectId) });
+    Object.entries(query).forEach(([k, v]) => q.set(k, String(v)));
+    return (await requestApi<{ data: T }>(`/documents/${id}/academic-chapters/${chapterId}/extraction${part ? `/${part}` : ''}?${q.toString()}`)).data;
+  },
+
+  async decideChapterConcept(id: number, chapterId: number, subjectId: number, name: string, action: 'include' | 'exclude' | 'merge', into?: string) {
+    return requestApi<{ data: { saved: boolean } }>(`/documents/${id}/academic-chapters/${chapterId}/extraction/concept`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject_id: subjectId, name, action, into }),
+    });
   },
 
   async reviewChapterKnowledge(id: number, chapterId: number, subjectId: number, decision: 'approve' | 'reject') {
-    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters/${chapterId}/review`, {
+    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters/${chapterId}/review?view=summary`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ subject_id: subjectId, decision }),
     });
   },
 
+  async reviewChapterClaim(id: number, chapterId: number, subjectId: number, claimId: string, decision: 'approve' | 'reject') {
+    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters/${chapterId}/claim?view=summary`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject_id: subjectId, claim_id: claimId, decision }),
+    });
+  },
+
   async publishAcademicChapter(id: number, chapterId: number) {
-    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters/${chapterId}/publish`, { method: 'POST' });
+    return requestApi<{ message: string; data: AcademicChapterPlan }>(`/documents/${id}/academic-chapters/${chapterId}/publish?view=summary`, { method: 'POST' });
   },
 
   async getRelated(id: number) {

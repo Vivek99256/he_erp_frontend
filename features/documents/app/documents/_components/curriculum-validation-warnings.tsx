@@ -186,7 +186,7 @@ function WarningCard({ w, goals, busy, onSave, onLocate, onOpenPage, onAskAi }: 
       if (r.text) { setText(r.text); setPanel('edit'); }
       setAiNote(r.message);
     } catch (e) {
-      setAiNote(e instanceof Error ? e.message : 'The AI rewrite is not available.');
+      setAiNote(e instanceof Error ? e.message : 'The rewrite is not available.');
     } finally {
       setAiBusy(false);
     }
@@ -202,7 +202,7 @@ function WarningCard({ w, goals, busy, onSave, onLocate, onOpenPage, onAskAi }: 
         {s && <Button size="sm" variant="outline" onClick={() => toggle('suggest')}><Lightbulb className="size-3.5" /> Suggest correction</Button>}
         {(isText || isMapping) && <Button size="sm" variant="outline" onClick={() => { setText(original); setPanel('edit'); }}><Pencil className="size-3.5" /> Edit manually</Button>}
         {s && <Button size="sm" disabled={busy || saving || !hasPatch(w, goal || undefined)} onClick={() => void onAccept(goal ? { goal } : undefined)}><Check className="size-3.5" /> {saving ? 'Saving' : 'Accept correction'}</Button>}
-        {isText && <Button size="sm" variant="outline" disabled={busy || aiBusy} onClick={() => void askAi()}><Sparkles className="size-3.5" /> {aiBusy ? 'Asking AI' : 'Ask AI to rewrite'}</Button>}
+        {isText && <Button size="sm" variant="outline" disabled={busy || aiBusy} onClick={() => void askAi()}><Sparkles className="size-3.5" /> {aiBusy ? 'Rewriting' : 'Suggest a rewrite'}</Button>}
         <Button size="sm" variant="outline" onClick={() => toggle('dismiss')}><X className="size-3.5" /> Dismiss with remark</Button>
       </div>
       {aiNote && <p className="text-amber-800" role="status">{aiNote}</p>}

@@ -270,6 +270,17 @@ export function IdmsLibrary() {
     }
   }, []);
 
+  const viewChaptersOf = useCallback(async (id: number) => {
+    try {
+      const res = await IdmsApi.getDocument(id);
+      setSelectedDoc(res.data);
+      setDetailTab('details');
+      setDetailKeyNonce((n) => n + 1);
+    } catch (e) {
+      toast.error('Could not open the document', e instanceof Error ? e.message : undefined);
+    }
+  }, []);
+
   const openDetail = useCallback((doc: DocumentItem, tabName: 'details' | 'extraction' = 'details') => {
     setSelectedDoc(doc);
     setDetailTab(tabName);
@@ -852,7 +863,7 @@ export function IdmsLibrary() {
       ) : tab === 'curriculum' ? (
         <div className="space-y-4">
           {isCollege && <SyllabusImportsInProgress onContinue={(id) => void viewExtractionOf(id)} />}
-          <CurriculumPanel onViewExtraction={(id) => void viewExtractionOf(id)} reloadToken={curriculumReload} />
+          <CurriculumPanel onViewExtraction={(id) => void viewExtractionOf(id)} onViewChapters={isCollege ? (id) => void viewChaptersOf(id) : undefined} reloadToken={curriculumReload} />
         </div>
       ) : (
         <section className="rounded-lg border border-slate-200 bg-white shadow-sm">
